@@ -79,9 +79,8 @@ def test_manifest_translations_match_catalogs(catalogs):
     manifest = _manifest()
     for locale in LOCALES[1:]:
         for field in ("description", "long_description"):
-            assert manifest[f"{field}_i18n"][locale] == (
-                catalogs[locale][f"manifest.{field}"]
-            ), (locale, field)
+            translated = catalogs[locale][f"manifest.{field}"]
+            assert manifest[f"{field}_i18n"][locale] == translated, (locale, field)
 
 
 def test_tests_add_nothing_to_the_catalog():

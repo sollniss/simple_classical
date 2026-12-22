@@ -1797,7 +1797,7 @@ _PEOPLE_UI = [
         t_(
             "section.title.note",
             "Canonical = the recording's title, credited = "
-            "the track title as printed on this release."
+            "the track title as printed on this release.",
         ),
         False,
         False,
@@ -1808,7 +1808,7 @@ _PEOPLE_UI = [
         t_(
             "section.artist.note",
             "The release credit, adjusted by the role rules "
-            "below (default: composers removed)."
+            "below (default: composers removed).",
         ),
         True,
         True,
@@ -1817,10 +1817,7 @@ _PEOPLE_UI = [
     ("albumartist", None, True, True, True),
     (
         "artists",
-        t_(
-            "section.artists.note",
-            "The full release credit, including the composer."
-        ),
+        t_("section.artists.note", "The full release credit, including the composer."),
         True,
         True,
         False,
@@ -1832,7 +1829,7 @@ _PEOPLE_UI = [
             "From the composer relationship of the "
             "performed work, written to the standard composer/composersort tags. "
             "Existing values are replaced by default; choose another policy to "
-            "preserve them."
+            "preserve them.",
         ),
         True,
         True,
@@ -1844,7 +1841,7 @@ _PEOPLE_UI = [
             "section.conductor.note",
             "Written to the standard 'conductor' tag. "
             "Existing values are replaced by default; choose another policy to "
-            "preserve them."
+            "preserve them.",
         ),
         True,
         True,
@@ -1857,7 +1854,7 @@ _PEOPLE_UI = [
             "From the 'performing orchestra' "
             "relationship. 'ensemble' is the classical tag understood by players "
             "like MPD, Roon or Squeezebox; 'performer:orchestra' is Picard's own "
-            "tag for this relationship."
+            "tag for this relationship.",
         ),
         True,
         True,
@@ -1870,7 +1867,7 @@ _PEOPLE_UI = [
             "From the recording's 'recorded at' "
             "place relationship (e.g. the church whose organ was played). "
             "'location' is understood e.g. by MPD. Needs one extra MusicBrainz "
-            "request per album."
+            "request per album.",
         ),
         False,
         True,
@@ -1906,7 +1903,9 @@ _CLASSICAL_SCOPES = [
 
 _CLASSICAL_SIGNAL_LABELS = {
     "composer": t_("classical.col.composer", "Work has composer"),
-    "conductor_orchestra": t_("classical.col.conductor_orchestra", "Conductor/orchestra"),
+    "conductor_orchestra": t_(
+        "classical.col.conductor_orchestra", "Conductor/orchestra"
+    ),
     "composer_in_credit": t_("classical.col.composer_in_credit", "Composer in credit"),
     "genre": t_("classical.col.genre", "Classical genre"),
     "multi_movement": t_("classical.col.multi_movement", "Multi-movement work"),
@@ -2005,7 +2004,7 @@ _TEMPLATE_HELP = t_(
     "separator in braces (default '; '). Missing levels render as "
     "nothing. Tag lists may name several tags separated by ';'. The "
     "hierarchy is also available to Picard scripts as %_sc_l1%…, "
-    "%_sc_top%, %_sc_depth% and %_sc_partial%."
+    "%_sc_top%, %_sc_depth% and %_sc_partial%.",
 )
 
 
@@ -2283,7 +2282,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preset_combo = QtWidgets.QComboBox()
         for key, label, _values in _TAG_PRESETS:
             self._preset_combo.addItem(self.api.tr(label), key)
-        apply_button = QtWidgets.QPushButton(self.api.tr("preset.apply", "Apply preset"))
+        apply_button = QtWidgets.QPushButton(
+            self.api.tr("preset.apply", "Apply preset")
+        )
         apply_button.clicked.connect(self._apply_preset)
         row = QtWidgets.QHBoxLayout()
         row.addWidget(self._preset_combo)
@@ -2378,7 +2379,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form, self.api.tr("classical.genres", "Genre keywords:"), "classical_genres"
         )
         self._text_row(
-            form, self.api.tr("classical.detect_tag", "Detect from tag:"), "classical_detect_tag"
+            form,
+            self.api.tr("classical.detect_tag", "Detect from tag:"),
+            "classical_detect_tag",
         )
         self._text_row(
             form,
@@ -2400,7 +2403,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         horizontal_header.setStretchLastSection(True)
         form.addRow(self.rules_table)
         buttons = QtWidgets.QHBoxLayout()
-        add_button = QtWidgets.QPushButton(self.api.tr("classical.add_rule", "Add rule"))
+        add_button = QtWidgets.QPushButton(
+            self.api.tr("classical.add_rule", "Add rule")
+        )
         remove_button = QtWidgets.QPushButton(
             self.api.tr("classical.remove_selected", "Remove selected")
         )
@@ -2427,10 +2432,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
             ),
         )
         self._text_row(
-            form, self.api.tr("classical.write_tag", "Write verdict to:"), "tag_classical"
+            form,
+            self.api.tr("classical.write_tag", "Write verdict to:"),
+            "tag_classical",
         )
         self._text_row(
-            form, self.api.tr("classical.value", "Value when classical:"), "classical_value"
+            form,
+            self.api.tr("classical.value", "Value when classical:"),
+            "classical_value",
         )
         self._text_row(
             form,
@@ -2520,9 +2529,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         form.addRow(row_label, combo)
 
     def _add_people_box(self, key, note, has_sort, has_split, has_roles):
-        form = self._add_box(
-            f"{key}_enabled", self.api.tr(_SECTION_LABELS[key])
-        )
+        form = self._add_box(f"{key}_enabled", self.api.tr(_SECTION_LABELS[key]))
         if note:
             self._note_row(form, self.api.tr(note))
         self._mode_row(
@@ -2586,9 +2593,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preview_row(form, key)
 
     def _add_work_box(self):
-        form = self._add_box(
-            "work_enabled", self.api.tr(_SECTION_LABELS["work"])
-        )
+        form = self._add_box("work_enabled", self.api.tr(_SECTION_LABELS["work"]))
         self._note_row(form, self.api.tr(_TEMPLATE_HELP))
         self._mode_row(
             form,
@@ -2600,18 +2605,26 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form, self.api.tr("work.movement_value", "Movement value:"), "tpl_movement"
         )
         self._text_row(
-            form, self.api.tr("work.write_movement", "Write movement to:"), "tag_movement"
+            form,
+            self.api.tr("work.write_movement", "Write movement to:"),
+            "tag_movement",
         )
         self._text_row(
             form, self.api.tr("work.grouping_value", "Grouping value:"), "tpl_grouping"
         )
         self._text_row(
-            form, self.api.tr("work.write_grouping", "Write grouping to:"), "tag_grouping"
+            form,
+            self.api.tr("work.write_grouping", "Write grouping to:"),
+            "tag_grouping",
         )
         self._text_row(form, self.api.tr("work.work_value", "Work value:"), "tpl_work")
-        self._text_row(form, self.api.tr("work.write_work", "Write work to:"), "tag_work")
         self._text_row(
-            form, self.api.tr("work.part_suffix", "Partial performance suffix:"), "part_suffix"
+            form, self.api.tr("work.write_work", "Write work to:"), "tag_work"
+        )
+        self._text_row(
+            form,
+            self.api.tr("work.part_suffix", "Partial performance suffix:"),
+            "part_suffix",
         )
         self._text_row(
             form,
@@ -2650,7 +2663,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         horizontal_header.setStretchLastSection(True)
         form.addRow(self.overrides_table)
         buttons = QtWidgets.QHBoxLayout()
-        add_button = QtWidgets.QPushButton(self.api.tr("work.add_override", "Add override"))
+        add_button = QtWidgets.QPushButton(
+            self.api.tr("work.add_override", "Add override")
+        )
         remove_button = QtWidgets.QPushButton(
             self.api.tr("work.remove_selected", "Remove selected")
         )
@@ -2677,9 +2692,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             self._preview_row(form, preview_key)
 
     def _add_recdate_box(self):
-        form = self._add_box(
-            "recdate_enabled", self.api.tr(_SECTION_LABELS["recdate"])
-        )
+        form = self._add_box("recdate_enabled", self.api.tr(_SECTION_LABELS["recdate"]))
         self._note_row(
             form,
             self.api.tr(
@@ -2698,7 +2711,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
             "recdate_write_policy",
             _WRITE_POLICIES,
         )
-        self._text_row(form, self.api.tr("ui.write_to", "Write to:"), "tag_recordingdate")
+        self._text_row(
+            form, self.api.tr("ui.write_to", "Write to:"), "tag_recordingdate"
+        )
         self._mode_row(
             form,
             self.api.tr("ui.date_style", "Date style:"),
@@ -2773,7 +2788,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
             (credit.get("name") or "") + (credit.get("joinphrase") or "")
             for credit in document.get("artist-credit") or []
         )
-        self._preview_status.setText("{} — {}".format(artist, document.get("title") or ""))
+        self._preview_status.setText(
+            "{} — {}".format(artist, document.get("title") or "")
+        )
 
     def _preview_get_work(self, work_id):
         if work_id in self._preview_works:
@@ -2898,7 +2915,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
                     n=info["rule"] + 1,
                 )
             else:
-                verdict = self.api.tr("preview.classical_no", "Not classical — no rule matched")
+                verdict = self.api.tr(
+                    "preview.classical_no", "Not classical — no rule matched"
+                )
             yes = self.api.tr("preview.signal_yes", "yes")
             no = self.api.tr("preview.signal_no", "no")
             classical_rows = [("", verdict)]
@@ -2949,7 +2968,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
         values = sections.get("work")
         if values == "pending":
-            work_rows = [("", self.api.tr("preview.loading_works", "(loading work hierarchy…)"))]
+            work_rows = [
+                ("", self.api.tr("preview.loading_works", "(loading work hierarchy…)"))
+            ]
             key_value = year_value = self.api.tr("preview.loading_short", "(loading…)")
         elif not values:
             no_work = self.api.tr("preview.no_work", "(no linked work)")
@@ -2982,7 +3003,13 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._set_preview("work_year", [("", year_value)])
         self._set_preview(
             "recordingdate",
-            [("", sections.get("recordingdate") or self.api.tr("preview.no_date", "(no date)"))],
+            [
+                (
+                    "",
+                    sections.get("recordingdate")
+                    or self.api.tr("preview.no_date", "(no date)"),
+                )
+            ],
         )
 
     # -- overrides table -------------------------------------------------
@@ -3110,8 +3137,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "albumartist_sort": t_(
         "var.tag.albumartist_sort",
-        "The sort names of the release artists after the role rules are "
-        "applied.",
+        "The sort names of the release artists after the role rules are applied.",
     ),
     "artists_canonical": t_(
         "var.tag.artists_canonical",
@@ -3120,8 +3146,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "artists_credited": t_(
         "var.tag.artists_credited",
-        "The full release credit including the composer, as credited on this "
-        "release.",
+        "The full release credit including the composer, as credited on this release.",
     ),
     "artists_sort": t_(
         "var.tag.artists_sort",
@@ -3129,8 +3154,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "composer_canonical": t_(
         "var.tag.composer_canonical",
-        "The composers of the performed work, under their canonical "
-        "MusicBrainz names.",
+        "The composers of the performed work, under their canonical MusicBrainz names.",
     ),
     "composer_credited": t_(
         "var.tag.composer_credited",
@@ -3142,8 +3166,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "conductor_canonical": t_(
         "var.tag.conductor_canonical",
-        "The conductors of the recording, under their canonical MusicBrainz "
-        "names.",
+        "The conductors of the recording, under their canonical MusicBrainz names.",
     ),
     "conductor_credited": t_(
         "var.tag.conductor_credited",
@@ -3168,8 +3191,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "location_canonical": t_(
         "var.tag.location_canonical",
-        "The place the recording was made, under its canonical MusicBrainz "
-        "name.",
+        "The place the recording was made, under its canonical MusicBrainz name.",
     ),
     "location_credited": t_(
         "var.tag.location_credited",
@@ -3194,8 +3216,7 @@ _TAG_VAR_DESCRIPTIONS = {
     ),
     "tag_movementnumber": t_(
         "var.tag.movementnumber",
-        "The position of this track among the tracks of its parent work on "
-        "this disc.",
+        "The position of this track among the tracks of its parent work on this disc.",
     ),
     "tag_movementtotal": t_(
         "var.tag.movementtotal",

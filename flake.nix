@@ -118,6 +118,7 @@
             ];
             text = ''
               ruff check .
+              ruff format --check .
               pyright
               python -m pytest -q tests
             '';

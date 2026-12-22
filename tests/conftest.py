@@ -131,6 +131,8 @@ def registered(plugin):
     """The plugin's currently registered script variables by name."""
 
     def get(plugin_id="simple_classical"):
-        return {v.name: v for v in ext_point_script_variables if v.plugin_id == plugin_id}
+        return {
+            v.name: v for v in ext_point_script_variables if v.plugin_id == plugin_id
+        }
 
     return get
