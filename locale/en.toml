@@ -109,6 +109,7 @@
 "tagtitle.location" = "Recording Location"
 "tagtitle.part" = "Part"
 "tagtitle.recordingdate" = "Recording Date"
+"tagtitle.section_separator" = ", "
 "tagtitle.work_year" = "Composition Year"
 "ui.date_style" = "Date style:"
 "ui.existing_tags" = "Existing tags:"

@@ -55,6 +55,21 @@ def test_tag_titles(plugin, make_api):
     assert api.misses == []
 
 
+def test_tag_shared_by_sections(plugin, api, registered):
+    api.plugin_config["conductor_canonical"] = "performers"
+    api.plugin_config["orchestra_canonical"] = "performers; _performers"
+    api.plugin_config["conductor_split"] = False
+    plugin.variables.register_script_variables(api)
+    names = registered()
+    assert "_performers" not in names  # same variable, hidden or not
+    performers = names["performers"]
+    assert display_tag_name("performers") == "performers / Conductor, Orchestra"
+    assert "conductors" in performers.longdesc
+    assert "orchestras" in performers.longdesc
+    assert performers.is_multi_value  # the orchestra section splits
+    assert api.logger.warnings == []
+
+
 def test_tag_titles_translated(plugin, make_api):
     api = make_api(locale="de")
     plugin.variables.register_script_variables(api)

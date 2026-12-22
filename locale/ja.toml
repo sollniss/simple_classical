@@ -196,6 +196,7 @@
 "tagtitle.location" = "録音場所"
 "tagtitle.part" = "パート"
 "tagtitle.recordingdate" = "録音日"
+"tagtitle.section_separator" = "、"
 "tagtitle.work_year" = "作曲年"
 
 # Registry metadata; `picard-cli plugins translations sync` copies it into MANIFEST.toml.

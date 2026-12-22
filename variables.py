@@ -189,7 +189,7 @@ def _is_multi_value(setting, option):
 
 
 def _tag_variables(setting):
-    """Configured tag name -> the option that writes it.
+    """Configured tag name -> the options that write it, in page order.
 
     Names Picard or another plugin already provides (composer, work,
     movement, ...) are left out: registering one would add a second
@@ -205,7 +205,7 @@ def _tag_variables(setting):
     before it: 'performer:orchestra' is one of Picard's %performer:...%."""
     system = {_bare_name(name) for name in script_variable_tag_names()}
     found = {}
-    taken = set()
+    names = {}  # bare name -> the name it was announced under
     for option in OPTION_LABELS:
         if not _is_tag_target(option):
             continue
@@ -213,10 +213,13 @@ def _tag_variables(setting):
             name = "_" + tag[1:] if tag.startswith("~") else tag
             bare = _bare_name(name)
             family = bare.split(":", 1)[0]
-            if bare in system or family in system or bare in taken:
+            if bare in system or family in system:
                 continue
-            found[name] = option
-            taken.add(bare)
+            # a second option writing the same tag joins the first one; the
+            # hidden status is the first one's
+            options = found.setdefault(names.setdefault(bare, name), [])
+            if option not in options:
+                options.append(option)
     return found
 
 
@@ -238,19 +241,37 @@ _TAG_TITLES = {
 }
 
 
-def _tag_title(api, tag, section):
+def _tag_title(api, tag, sections):
     """What Picard shows in place of a visible tag's name (metadata box, "Tags
-    from file names"): the tag and the section writing it, so that a tag the
+    from file names"): the tag and the sections writing it, so that a tag the
     plugin adds is told apart from Picard's own - 'Ensemble / Orchestra'.
 
     A tag without a readable name keeps its own ('myorch / Orchestra'); one
-    whose name already says what the section does is shown once."""
-    section_title = plain(api.tr(SECTION_LABELS[section]))
+    whose name already says what its one section does is shown once."""
+    section_title = api.tr("tagtitle.section_separator", ", ").join(
+        plain(api.tr(SECTION_LABELS[section])) for section in sections
+    )
     tag_title = api.tr(_TAG_TITLES[tag]) if tag in _TAG_TITLES else tag
     if tag_title.casefold() == section_title.casefold():
         return tag_title
     return api.tr(
         "tagtitle.format", "{tag} / {section}", tag=tag_title, section=section_title
+    )
+
+
+def _tag_documentation(api, option):
+    """What one tag target holds, for the scripting documentation."""
+    if option in _TAG_VAR_DESCRIPTIONS:
+        return api.tr(_TAG_VAR_DESCRIPTIONS[option])
+    # A tag target without a description of its own: say which section it
+    # belongs to rather than nothing at all.
+    section, _label = OPTION_LABELS[option]
+    return api.tr(
+        "var.tag",
+        "Tag Simple Classical is configured to write the “{section}” "
+        "section to. The tag name can be changed in Options > Plugins > "
+        "Simple Classical.",
+        section=plain(api.tr(SECTION_LABELS[section])),
     )
 
 
@@ -329,29 +350,20 @@ def register_script_variables(api):
             is_from_mb=True,
         )
     setting = api.plugin_config
-    for tag, option in _tag_variables(setting).items():
-        section, _label = OPTION_LABELS[option]
-        if option in _TAG_VAR_DESCRIPTIONS:
-            documentation = api.tr(_TAG_VAR_DESCRIPTIONS[option])
-        else:
-            # A tag target without a description of its own: say which
-            # section it belongs to rather than nothing at all.
-            documentation = api.tr(
-                "var.tag",
-                "Tag Simple Classical is configured to write the “{section}” "
-                "section to. The tag name can be changed in Options > Plugins > "
-                "Simple Classical.",
-                section=plain(api.tr(SECTION_LABELS[section])),
-            )
+    for tag, options in _tag_variables(setting).items():
+        sections = list(dict.fromkeys(OPTION_LABELS[option][0] for option in options))
+        documentation = " ".join(
+            dict.fromkeys(_tag_documentation(api, option) for option in options)
+        )
         try:
             api.register_script_variable(
                 tag,
                 documentation,
                 # Hidden variables are never shown by name, so need no title.
-                title=None if tag.startswith("_") else _tag_title(api, tag, section),
+                title=None if tag.startswith("_") else _tag_title(api, tag, sections),
                 # Picard lists both in the variable's "Notes" line.
-                is_multi_value=_is_multi_value(setting, option),
-                is_from_mb=option not in _TAGS_NOT_FROM_MB,
+                is_multi_value=any(_is_multi_value(setting, o) for o in options),
+                is_from_mb=any(o not in _TAGS_NOT_FROM_MB for o in options),
             )
         except ValueError:
             # A tag name is not necessarily a legal variable name; Picard

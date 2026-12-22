@@ -197,6 +197,7 @@
 "tagtitle.location" = "Aufnahmeort"
 "tagtitle.part" = "Teil"
 "tagtitle.recordingdate" = "Aufnahmedatum"
+"tagtitle.section_separator" = ", "
 "tagtitle.work_year" = "Kompositionsjahr"
 
 # Registry metadata; `picard-cli plugins translations sync` copies it into MANIFEST.toml.
