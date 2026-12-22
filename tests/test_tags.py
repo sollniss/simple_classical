@@ -41,6 +41,9 @@ def test_render_template(plugin):
 
 
 def test_year_span(plugin):
-    assert plugin._year_span([{"begin": "1822-01-01", "end": "1824"}]) == "1822-1824"
-    assert plugin._year_span([{"begin": "1808"}]) == "1808"
-    assert plugin._year_span([{}]) is None
+    assert (
+        plugin.mbdata._year_span([{"begin": "1822-01-01", "end": "1824"}])
+        == "1822-1824"
+    )
+    assert plugin.mbdata._year_span([{"begin": "1808"}]) == "1808"
+    assert plugin.mbdata._year_span([{}]) is None
