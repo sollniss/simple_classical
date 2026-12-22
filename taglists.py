@@ -17,13 +17,23 @@ def parse_taglist(text):
     return tags
 
 
-def write_tags(metadata, taglist, value, policy="replace"):
-    """Write a value to each target according to its section's policy."""
+def write_tags(metadata, taglist, value, policy="replace", written=None):
+    """Write a value to each target according to its section's policy.
+
+    written collects the tags written so far while tagging one track or
+    album.  A tag another section has already written gets this value added
+    without duplicates whatever the policy says: the policy is about the
+    values the tag had before, not about what a sibling section put there."""
     values = value if isinstance(value, list) else [value]
     for tag in parse_taglist(taglist):
+        if written is not None and tag in written:
+            for item in values:
+                metadata.add_unique(tag, item)
+            continue
         if policy == "if_empty":
-            if not metadata.getall(tag):
-                metadata[tag] = value
+            if metadata.getall(tag):
+                continue
+            metadata[tag] = value
         elif policy == "append":
             for item in values:
                 metadata.add(tag, item)
@@ -32,6 +42,8 @@ def write_tags(metadata, taglist, value, policy="replace"):
                 metadata.add_unique(tag, item)
         else:
             metadata[tag] = value
+        if written is not None:
+            written.add(tag)
 
 
 _TEMPLATE_RE = re.compile(r"%(L\d+|top)(?:\.\.(L\d+|top))?(?:\{([^}]*)\})?%")

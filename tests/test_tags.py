@@ -26,6 +26,22 @@ def test_write_tags_policies(plugin):
     assert metadata.getall("~hidden") == ["only"]
 
 
+def test_write_tags_sections_sharing_a_tag(plugin):
+    metadata = Metadata()
+    metadata["ensemble"] = "from picard"
+    metadata["grouping"] = "from picard"
+    written = set()
+    plugin.taglists.write_tags(metadata, "ensemble", ["A", "B"], "replace", written)
+    # a second section adds to what the first wrote, whatever its policy
+    plugin.taglists.write_tags(metadata, "ensemble", ["B", "C"], "replace", written)
+    assert metadata.getall("ensemble") == ["A", "B", "C"]
+    # an if_empty section that left a tag alone has not written it
+    plugin.taglists.write_tags(metadata, "grouping", "X", "if_empty", written)
+    assert "grouping" not in written
+    plugin.taglists.write_tags(metadata, "grouping", "Y", "replace", written)
+    assert metadata.getall("grouping") == ["Y"]
+
+
 def test_render_template(plugin):
     levels = ["Allegro", "Symphony No. 5", "Symphonies"]  # bottom-up
     assert plugin.taglists.render_template("%L1%", levels) == "Allegro"

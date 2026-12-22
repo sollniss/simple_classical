@@ -141,31 +141,50 @@ def process_track(api, track, metadata, track_node, release_node=None):
             _write_hierarchy_vars(metadata, values)
         if not write:
             return
+        # sections pointed at the same tag add to each other (see write_tags)
+        written = set()
         if setting["title_enabled"]:
             policy = setting["title_write_policy"]
             if title_canonical:
                 write_tags(
-                    metadata, setting["title_canonical"], title_canonical, policy
+                    metadata,
+                    setting["title_canonical"],
+                    title_canonical,
+                    policy,
+                    written,
                 )
             if title_credited:
-                write_tags(metadata, setting["title_credited"], title_credited, policy)
-        apply_people(setting, metadata, "artist", artist_entries or [])
-        apply_people(setting, metadata, "albumartist", albumartist_entries or [])
-        apply_people(setting, metadata, "artists", artists_entries or [])
-        apply_people(setting, metadata, "conductor", conductor_entries)
-        apply_people(setting, metadata, "orchestra", orchestra_entries)
-        apply_people(setting, metadata, "composer", composer_entries)
+                write_tags(
+                    metadata, setting["title_credited"], title_credited, policy, written
+                )
+        apply_people(setting, metadata, "artist", artist_entries or [], written)
+        apply_people(
+            setting, metadata, "albumartist", albumartist_entries or [], written
+        )
+        apply_people(setting, metadata, "artists", artists_entries or [], written)
+        apply_people(setting, metadata, "conductor", conductor_entries, written)
+        apply_people(setting, metadata, "orchestra", orchestra_entries, written)
+        apply_people(setting, metadata, "composer", composer_entries, written)
         if results["locations"] is not None:
-            apply_location(setting, metadata, recording["id"], results["locations"])
+            apply_location(
+                setting, metadata, recording["id"], results["locations"], written
+            )
         if setting["recdate_enabled"]:
             if results["locations"] is not None:
                 _apply_recording_date_browsed(
-                    setting, metadata, recording["id"], span, results["locations"]
+                    setting,
+                    metadata,
+                    recording["id"],
+                    span,
+                    results["locations"],
+                    written,
                 )
             else:
-                _write_recording_date(setting, metadata, date_value(setting, *span))
+                _write_recording_date(
+                    setting, metadata, date_value(setting, *span), written
+                )
         if values is not None:
-            _write_work_tags(setting, metadata, values, numbering)
+            _write_work_tags(setting, metadata, values, numbering, written)
 
     # one guard step so the finisher cannot fire before all fetches are
     # even requested; each async need adds one more step
@@ -273,11 +292,15 @@ def _write_hierarchy_vars(metadata, values):
         metadata[f"~sc_l{position}"] = value
 
 
-def _write_work_tags(setting, metadata, values, numbering):
+def _write_work_tags(setting, metadata, values, numbering, written=None):
     """The tags derived from the fetched work hierarchy."""
     if setting["key_enabled"] and values["key"]:
         write_tags(
-            metadata, setting["tag_key"], values["key"], setting["key_write_policy"]
+            metadata,
+            setting["tag_key"],
+            values["key"],
+            setting["key_write_policy"],
+            written,
         )
     if setting["workyear_enabled"] and values["work_year"]:
         write_tags(
@@ -285,38 +308,54 @@ def _write_work_tags(setting, metadata, values, numbering):
             setting["tag_work_year"],
             values["work_year"],
             setting["workyear_write_policy"],
+            written,
         )
 
     if not setting["work_enabled"]:
         return
     policy = setting["work_write_policy"]
     if values["work"]:
-        write_tags(metadata, setting["tag_work"], values["work"], policy)
+        write_tags(metadata, setting["tag_work"], values["work"], policy, written)
     if values["grouping"]:
-        write_tags(metadata, setting["tag_grouping"], values["grouping"], policy)
+        write_tags(
+            metadata, setting["tag_grouping"], values["grouping"], policy, written
+        )
     if values["movement"]:
-        write_tags(metadata, setting["tag_movement"], values["movement"], policy)
-        write_tags(metadata, setting["tag_showmovement"], "1", policy)
+        write_tags(
+            metadata, setting["tag_movement"], values["movement"], policy, written
+        )
+        write_tags(metadata, setting["tag_showmovement"], "1", policy, written)
         if numbering:
             write_tags(
-                metadata, setting["tag_movementnumber"], str(numbering[0]), policy
+                metadata,
+                setting["tag_movementnumber"],
+                str(numbering[0]),
+                policy,
+                written,
             )
             write_tags(
-                metadata, setting["tag_movementtotal"], str(numbering[1]), policy
+                metadata,
+                setting["tag_movementtotal"],
+                str(numbering[1]),
+                policy,
+                written,
             )
 
 
-def _write_recording_date(setting, metadata, value):
+def _write_recording_date(setting, metadata, value, written=None):
     if value:
         write_tags(
             metadata,
             setting["tag_recordingdate"],
             value,
             setting["recdate_write_policy"],
+            written,
         )
 
 
-def _apply_recording_date_browsed(setting, metadata, recording_id, span, locations):
+def _apply_recording_date_browsed(
+    setting, metadata, recording_id, span, locations, written=None
+):
     place_span = (locations.get(recording_id) or {}).get("dates") or (None, None)
     begin, end = best_span(span, place_span)
-    _write_recording_date(setting, metadata, date_value(setting, begin, end))
+    _write_recording_date(setting, metadata, date_value(setting, begin, end), written)

@@ -57,19 +57,19 @@ def people_values(setting, key, entries):
     )
 
 
-def apply_people(setting, metadata, key, entries):
+def apply_people(setting, metadata, key, entries, written=None):
     if not setting[f"{key}_enabled"] or not entries:
         return
     canonical, credited, sort_names = people_values(setting, key, entries)
     policy = setting[f"{key}_write_policy"]
-    write_tags(metadata, setting[f"{key}_canonical"], canonical, policy)
-    write_tags(metadata, setting[f"{key}_credited"], credited, policy)
-    write_tags(metadata, setting[f"{key}_sort"], sort_names, policy)
+    write_tags(metadata, setting[f"{key}_canonical"], canonical, policy, written)
+    write_tags(metadata, setting[f"{key}_credited"], credited, policy, written)
+    write_tags(metadata, setting[f"{key}_sort"], sort_names, policy, written)
 
 
-def apply_location(setting, metadata, recording_id, locations):
+def apply_location(setting, metadata, recording_id, locations, written=None):
     found = locations.get(recording_id) or {}
     entries = found.get("place") or []
     if not entries and setting["location_area_fallback"]:
         entries = found.get("area") or []
-    apply_people(setting, metadata, "location", entries)
+    apply_people(setting, metadata, "location", entries, written)

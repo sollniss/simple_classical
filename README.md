@@ -96,9 +96,12 @@ Each section is a checkable group and has an Existing tags policy:
   not already present.
 - **Write only if the tag is empty** — leave each populated destination alone.
 
-The policy is evaluated separately for every tag in a destination list. The
-preview shows the generated values before the policy is applied because it does
-not have a loaded file's existing metadata to compare against.
+The policy is evaluated separately for every tag in a destination list.
+Sections that name the same tag add to each other: the first one to write
+it applies its policy to the values the tag already had, and every later
+one adds its values without duplicates. The preview shows the generated
+values before the policy is applied because it does not have a loaded
+file's existing metadata to compare against.
 
 Every setting on the page can be put into a **profile** (Options → Profiles,
 group "Simple Classical"), so a profile can switch a whole tagging style at
