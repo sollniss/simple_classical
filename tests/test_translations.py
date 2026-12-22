@@ -72,6 +72,15 @@ def test_translations_cover_the_same_keys(catalogs):
         assert set(catalogs[locale]) == set(catalogs["en"]), locale
 
 
+def test_translations_are_filled_in(catalogs):
+    """`translations sync` adds a new string to every locale with an empty
+    value, which shows the English text until it is translated."""
+    for locale in LOCALES:
+        assert [key for key, value in catalogs[locale].items() if not value] == [], (
+            locale
+        )
+
+
 def test_translations_keep_placeholders(catalogs):
     for locale in LOCALES:
         for key, value in catalogs[locale].items():
