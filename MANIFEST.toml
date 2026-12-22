@@ -25,7 +25,7 @@ Options > Metadata.
 """
 
 [description_i18n]
-de = "Leichtgewichtiges Klassik-Tagging mit einer einfachen, anpassbaren Zuordnungsoberfläche."
+de = "Einfaches Klassik-Tagging mit einer einfachen, anpassbaren Zuordnungsoberfläche."
 ja = "シンプルでカスタマイズ可能なマッピングインターフェースを備えた、軽量なクラシック音楽用タグ付けプラグイン。"
 
 [long_description_i18n]

@@ -201,7 +201,7 @@
 
 # Registry metadata; `picard-cli plugins translations sync` copies it into MANIFEST.toml.
 "manifest.name" = "Simple Classical"
-"manifest.description" = "Leichtgewichtiges Klassik-Tagging mit einer einfachen, anpassbaren Zuordnungsoberfläche."
+"manifest.description" = "Einfaches Klassik-Tagging mit einer einfachen, anpassbaren Zuordnungsoberfläche."
 "manifest.long_description" = """Für jede Art von Daten (Titel, Interpret, Album-Interpret, Interpreten,
 Komponist, Dirigent, Orchester, Aufnahmeort, Werk-/Satzhierarchie, Tonart,
 Kompositionsjahr, Aufnahmedatum) wählen Sie, in welche Tags sie geschrieben
