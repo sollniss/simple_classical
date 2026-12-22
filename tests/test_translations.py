@@ -38,9 +38,14 @@ def _translation_calls(path):
             yield _string(node.args[0]), text, is_marker
 
 
+def _translation_calls_in_plugin():
+    for path in sorted(ROOT.glob("*.py")):
+        yield from _translation_calls(path)
+
+
 def _code_strings():
     strings = {}
-    for key, text, is_marker in _translation_calls(ROOT / "__init__.py"):
+    for key, text, is_marker in _translation_calls_in_plugin():
         if key is None:
             continue  # a marked table entry passed on by reference
         if text is not None or is_marker:

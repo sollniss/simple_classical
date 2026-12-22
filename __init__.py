@@ -10,30 +10,15 @@ from functools import partial
 from typing import Any, ClassVar
 from weakref import WeakKeyDictionary
 
-from picard.plugin3.api import (
-    OptionsPage,
-    PageOptionConfigs,
-    PluginApi,
-)
+from picard.plugin3.api import OptionsPage, PageOptionConfigs, PluginApi
 
 # Not re-exported through picard.plugin3.api, but a plain module-level name in
 # Picard.  Announcing the configured tag names needs to know which names
 # Picard (or another plugin) already provides (see _tag_variables).
 from picard.tags import script_variable_tag_names
-from PyQt6 import (
-    QtCore,
-    QtWidgets,
-)
+from PyQt6 import QtCore, QtWidgets
 
-
-def t_(key: str, text: str) -> str:
-    """Mark a string for `picard-cli plugins translations extract`.
-
-    Returns the key; api.tr(key) then finds the text in locale/en.toml, which
-    the extractor generates from these markers.  Same as picard.plugin3.api.t_
-    without a plural form, typed so that the result passes as a str."""
-    return key
-
+from .i18n import t_
 
 # ---------------------------------------------------------------------------
 # Options
