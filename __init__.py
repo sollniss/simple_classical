@@ -17,12 +17,9 @@ from picard.plugin3.api import (
     PluginApi,
 )
 
-# Not re-exported through picard.plugin3.api, but both are plain module-level
-# names in Picard.  Announcing the configured tag names needs the plugin's own
-# entries cleared before they are registered again (see
-# _register_script_variables), and needs to know which names Picard already
-# provides itself.
-from picard.extension_points.script_variables import ext_point_script_variables
+# Not re-exported through picard.plugin3.api, but a plain module-level name in
+# Picard.  Announcing the configured tag names needs to know which names
+# Picard (or another plugin) already provides (see _tag_variables).
 from picard.tags import script_variable_tag_names
 from PyQt6 import (
     QtCore,
@@ -3026,19 +3023,6 @@ class SimpleClassicalOptionsPage(OptionsPage):
 # ---------------------------------------------------------------------------
 
 
-_PLUGIN_MODULE_PREFIX = "picard.plugins."
-
-# The key ExtensionPoint files this plugin's entries under, derived from the
-# module name exactly the way ExtensionPoint.register derives it.  Outside
-# Picard (a test harness importing the file directly) the name does not match
-# and nothing is cleared, which is the safe way round: entries registered
-# under None are Picard's own, and dropping those would take the application
-# with them.
-_EXT_POINT_KEY = None
-if __name__.startswith(_PLUGIN_MODULE_PREFIX):
-    _EXT_POINT_KEY = __name__[len(_PLUGIN_MODULE_PREFIX) :].split(".")[0]
-
-
 _PEOPLE_FIELDS = ("_canonical", "_credited", "_sort")
 
 
@@ -3212,10 +3196,12 @@ def _is_multi_value(setting, option):
 def _tag_variables(setting):
     """Configured tag name -> the option that writes it.
 
-    Names Picard already provides (composer, work, movement, ...) are left
-    out: registering one would add a second documentation entry for it and
-    log a duplicate warning.  A target naming a hidden variable is announced
-    the way a script spells it, with '_' rather than '~'."""
+    Names Picard or another plugin already provides (composer, work,
+    movement, ...) are left out: registering one would add a second
+    documentation entry for it and log a duplicate warning.  This plugin's own
+    entries must be cleared before this is called, or every name it announced
+    before would count as taken.  A target naming a hidden variable is
+    announced the way a script spells it, with '_' rather than '~'."""
     system = set(script_variable_tag_names())
     found = {}
     for option in _OPTION_LABELS:
@@ -3228,17 +3214,21 @@ def _tag_variables(setting):
     return found
 
 
+# Tag targets whose value need not come from MusicBrainz: the classical
+# verdict can be read back from an existing tag instead of being judged.
+_TAGS_NOT_FROM_MB = frozenset({"tag_classical"})
+
+
 def _register_script_variables(api):
     """Announce the variables the plugin writes to the script completer and
     the scripting documentation.
 
     Called again whenever the options are saved, so that a tag the user has
-    renamed is announced under its new name without a restart.  The entries
-    have to be cleared first: the extension point appends without checking
-    for a name it already holds, and the scripting documentation lists every
-    entry it holds, oldest description first."""
-    if _EXT_POINT_KEY:
-        ext_point_script_variables.unregister_module(_EXT_POINT_KEY)
+    renamed is announced under its new name without a restart.  All entries
+    are cleared first: registering a name again replaces it, but a tag the
+    user removed or renamed would otherwise stay announced under its old
+    name."""
+    api.unregister_all_script_variables()
     tr = api.tr
     api.register_script_variable(
         "_sc_classical",
@@ -3257,6 +3247,7 @@ def _register_script_variables(api):
                 "0 when it does not.",
                 label=tr("classical.col.%s" % signal, _CLASSICAL_SIGNAL_LABELS[signal]),
             ),
+            is_from_mb=True,
         )
     api.register_script_variable(
         "_sc_depth",
@@ -3265,6 +3256,7 @@ def _register_script_variables(api):
             "Number of levels in the performed work's hierarchy; 1 means a "
             "standalone work.",
         ),
+        is_from_mb=True,
     )
     api.register_script_variable(
         "_sc_top",
@@ -3273,6 +3265,7 @@ def _register_script_variables(api):
             "The topmost work of the hierarchy, the same value the %top% "
             "template token renders.",
         ),
+        is_from_mb=True,
     )
     api.register_script_variable(
         "_sc_partial",
@@ -3280,6 +3273,7 @@ def _register_script_variables(api):
             "var.partial",
             "1 when the recording is a partial performance of the work, 0 otherwise.",
         ),
+        is_from_mb=True,
     )
     for level in range(1, _SCRIPT_VAR_LEVELS + 1):
         api.register_script_variable(
@@ -3293,6 +3287,7 @@ def _register_script_variables(api):
                 n=level,
                 max=_MAX_DEPTH,
             ),
+            is_from_mb=True,
         )
     setting = api.plugin_config
     for tag, option in _tag_variables(setting).items():
@@ -3310,19 +3305,20 @@ def _register_script_variables(api):
             )
         else:
             documentation = tr(*described)
-        if _is_multi_value(setting, option):
-            # Picard notes this for its own multi-value variables; the plugin
-            # name it appends itself is a plain line too, so this one is not
-            # marked up either - it renders with or without Markdown.
-            documentation += "\n\n" + tr(
-                "var.multi", "Notes: multi-value variable."
-            )
         try:
-            api.register_script_variable(tag, documentation)
+            api.register_script_variable(
+                tag,
+                documentation,
+                # Picard lists both in the variable's "Notes" line.
+                is_multi_value=_is_multi_value(setting, option),
+                is_from_mb=option not in _TAGS_NOT_FROM_MB,
+            )
         except ValueError:
             # A tag name is not necessarily a legal variable name; Picard
-            # allows letters, digits, underscores and colons.  The tag is
-            # still written, it just cannot be announced.
+            # allows letters, digits, underscores and colons.  It also
+            # refuses a name another plugin registered with the other hidden
+            # status (foo vs. _foo).  The tag is still written, it just
+            # cannot be announced.
             continue
 
 

@@ -193,4 +193,3 @@
 "var.tag.work_year" = "The year or span in which the work was composed, from the composer relationship dates, followed by the configured suffix."
 "var.tag.recordingdate" = "The dates of the recording sessions, in the configured date style."
 "var.tag.classical" = "The classical detection verdict for the release or track, written as the configured value for classical or for not classical."
-"var.multi" = "Notes: multi-value variable."

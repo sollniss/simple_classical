@@ -190,4 +190,3 @@
 "var.tag.work_year" = "Das Jahr oder der Zeitraum, in dem das Werk komponiert wurde, aus den Daten der Komponisten-Beziehung, gefolgt vom eingestellten Suffix."
 "var.tag.recordingdate" = "Die Daten der Aufnahmesitzungen, im eingestellten Datumsformat."
 "var.tag.classical" = "Das Ergebnis der Klassik-Erkennung für die Veröffentlichung oder den Track, geschrieben als der eingestellte Wert für Klassik bzw. für Nicht-Klassik."
-"var.multi" = "Hinweise: Variable mit mehreren Werten."
