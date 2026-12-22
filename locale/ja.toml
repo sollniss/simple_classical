@@ -63,7 +63,7 @@
 "preview.none" = "（なし）"
 "preview.no_date" = "（日付なし）"
 "preview.movement_no" = "楽章番号"
-"preview.movement_of" = "%d / %d"
+"preview.movement_of" = "{number} / {total}"
 
 "field.canonical" = "正式"
 "field.credited" = "クレジット表記"
@@ -127,7 +127,7 @@
 "classical.write_tag" = "判定結果の書き込み先:"
 "classical.value" = "クラシックの場合の値:"
 "classical.negative_value" = "クラシックでない場合の値:"
-"preview.classical_yes" = "クラシック — ルール %d に一致"
+"preview.classical_yes" = "クラシック — ルール {n} に一致"
 "preview.classical_no" = "クラシックではない — 一致するルールなし"
 "preview.signal_yes" = "はい"
 "preview.signal_no" = "いいえ"

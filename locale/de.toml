@@ -64,7 +64,7 @@
 "preview.none" = "(keine Angabe)"
 "preview.no_date" = "(kein Datum)"
 "preview.movement_no" = "Satz Nr."
-"preview.movement_of" = "%d von %d"
+"preview.movement_of" = "{number} von {total}"
 
 "field.canonical" = "kanonisch"
 "field.credited" = "wie angegeben"
@@ -128,7 +128,7 @@
 "classical.write_tag" = "Ergebnis schreiben nach:"
 "classical.value" = "Wert bei Klassik:"
 "classical.negative_value" = "Wert bei Nicht-Klassik:"
-"preview.classical_yes" = "Klassik — Regel %d trifft zu"
+"preview.classical_yes" = "Klassik — Regel {n} trifft zu"
 "preview.classical_no" = "Keine Klassik — keine Regel trifft zu"
 "preview.signal_yes" = "ja"
 "preview.signal_no" = "nein"

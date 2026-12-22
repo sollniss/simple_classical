@@ -2888,8 +2888,10 @@ class SimpleClassicalOptionsPage(OptionsPage):
                     "fetching, so nothing is gated",
                 )
             elif info["rule"] is not None:
-                verdict = self.api.tr("preview.classical_yes", "Classical — rule %d matched") % (
-                    info["rule"] + 1
+                verdict = self.api.tr(
+                    "preview.classical_yes",
+                    "Classical — rule {n} matched",
+                    n=info["rule"] + 1,
                 )
             else:
                 verdict = self.api.tr("preview.classical_no", "Not classical — no rule matched")
@@ -2959,7 +2961,12 @@ class SimpleClassicalOptionsPage(OptionsPage):
                 work_rows.append(
                     (
                         self.api.tr("preview.movement_no", "movement no."),
-                        self.api.tr("preview.movement_of", "%d of %d") % values["numbering"],
+                        self.api.tr(
+                            "preview.movement_of",
+                            "{number} of {total}",
+                            number=values["numbering"][0],
+                            total=values["numbering"][1],
+                        ),
                     )
                 )
             work_rows = work_rows or [("", self.api.tr("preview.empty", "(empty)"))]
