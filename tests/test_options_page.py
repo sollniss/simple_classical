@@ -45,8 +45,8 @@ def test_profile_highlighting_widgets_exist(plugin, page):
 
 
 def test_profile_titles(plugin, api, catalogs):
-    titles = plugin._option_titles(api)
-    assert set(titles) == set(plugin._OPTION_LABELS)
+    titles = plugin.settings._option_titles(api)
+    assert set(titles) == set(plugin.settings._OPTION_LABELS)
     assert titles["composer_canonical"] == "Composer: Write canonical to"
     keys = set(catalogs["en"])
     assert [t for t in titles.values() if t in keys or "{" in t] == []

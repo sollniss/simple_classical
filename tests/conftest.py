@@ -93,8 +93,8 @@ class FakeApi:
         self.catalogs = catalogs
         self.locale = locale
         self.misses = []
-        self.plugin_config = dict(plugin._default_options())
-        self.plugin_config["defaults_version"] = plugin._DEFAULTS_VERSION
+        self.plugin_config = dict(plugin.settings._default_options())
+        self.plugin_config["defaults_version"] = plugin.settings._DEFAULTS_VERSION
         self.global_config = None
 
     def tr(self, key, text=None, **kwargs):
