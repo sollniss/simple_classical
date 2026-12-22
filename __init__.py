@@ -8,7 +8,7 @@ interface.  See MANIFEST.toml and README.md for details.
 import json
 import re
 from functools import partial
-from typing import Any
+from typing import Any, ClassVar
 from weakref import WeakKeyDictionary
 
 from picard.plugin3.api import (
@@ -2176,7 +2176,7 @@ def _page_options():
 class SimpleClassicalOptionsPage(OptionsPage):
     NAME = "simple_classical"
     TITLE = "Simple Classical"
-    OPTIONS: PageOptionConfigs = _page_options()
+    OPTIONS: ClassVar[PageOptionConfigs] = _page_options()
 
     def __init__(self, parent=None):
         super().__init__(parent)
