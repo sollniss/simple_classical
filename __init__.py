@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Simple Classical
 
 Lightweight classical-music tagging with a simple, customizable mapping
@@ -104,9 +103,11 @@ _EXTRA_DEFAULTS = [
     ("classical_rules", _DEFAULT_CLASSICAL_RULES),
     (
         "classical_genres",
-        "classical; opera; operetta; ballet; baroque; chamber music; choral; "
-        "early music; medieval; renaissance; romanticism; impressionism; "
-        "modern classical; contemporary classical; oratorio",
+        (
+            "classical; opera; operetta; ballet; baroque; chamber music; choral; "
+            "early music; medieval; renaissance; romanticism; impressionism; "
+            "modern classical; contemporary classical; oratorio"
+        ),
     ),
     # the verdict as a real tag: written to persist it, read back as the
     # 'tagged' signal.  Both sides name their tag separately so a library
@@ -156,12 +157,12 @@ def _default_options():
     """Option name -> default value, for registration and restore defaults."""
     defaults = {}
     for key, (enabled, canonical, credited, sort, split) in SECTION_DEFAULTS.items():
-        defaults["%s_enabled" % key] = enabled
-        defaults["%s_canonical" % key] = canonical
-        defaults["%s_credited" % key] = credited
-        defaults["%s_sort" % key] = sort
-        defaults["%s_split" % key] = split
-        defaults["%s_write_policy" % key] = "replace"
+        defaults[f"{key}_enabled"] = enabled
+        defaults[f"{key}_canonical"] = canonical
+        defaults[f"{key}_credited"] = credited
+        defaults[f"{key}_sort"] = sort
+        defaults[f"{key}_split"] = split
+        defaults[f"{key}_write_policy"] = "replace"
     defaults.update(_EXTRA_DEFAULTS)
     return defaults
 
@@ -480,7 +481,7 @@ def _year_span(rels):
     last = ends[-1] if ends else (begins[-1] if begins else None)
     if not first:
         return None
-    return first if first == last else "%s-%s" % (first, last)
+    return first if first == last else f"{first}-{last}"
 
 
 def _iter_release_works(release):
@@ -565,7 +566,7 @@ def _adjust_credit(setting, section, credits, roles):
     remove_ids, additions = set(), []
     present = {credit["artist"]["id"] for credit in credits}
     for role in _ROLES:
-        action = setting["%s_role_%s" % (section, role)]
+        action = setting[f"{section}_role_{role}"]
         role_data = roles.get(role) or {}
         if action == "remove":
             remove_ids |= role_data.get("ids") or set()
@@ -593,7 +594,7 @@ def _join_entries(entries, field):
 
 def _people_values(setting, key, entries):
     """The (canonical, credited, sort) values a people section produces."""
-    if setting["%s_split" % key]:
+    if setting[f"{key}_split"]:
         return (
             [e["name"] for e in entries],
             [e["credit"] for e in entries],
@@ -607,13 +608,13 @@ def _people_values(setting, key, entries):
 
 
 def _apply_people(setting, metadata, key, entries):
-    if not setting["%s_enabled" % key] or not entries:
+    if not setting[f"{key}_enabled"] or not entries:
         return
     canonical, credited, sort_names = _people_values(setting, key, entries)
-    policy = setting["%s_write_policy" % key]
-    _write_tags(metadata, setting["%s_canonical" % key], canonical, policy)
-    _write_tags(metadata, setting["%s_credited" % key], credited, policy)
-    _write_tags(metadata, setting["%s_sort" % key], sort_names, policy)
+    policy = setting[f"{key}_write_policy"]
+    _write_tags(metadata, setting[f"{key}_canonical"], canonical, policy)
+    _write_tags(metadata, setting[f"{key}_credited"], credited, policy)
+    _write_tags(metadata, setting[f"{key}_sort"], sort_names, policy)
 
 
 # ---------------------------------------------------------------------------
@@ -825,7 +826,7 @@ def _fetch_locations(api, album, release_id, callback):
 
 
 def _request_locations(api, album, release_id, offset, collected):
-    task_id = "locations_%d" % offset
+    task_id = f"locations_{offset}"
     handler = partial(
         _locations_response, api, album, release_id, offset, collected, task_id
     )
@@ -955,7 +956,7 @@ _PREVIEW_INC = (
 )
 
 _MBID_RE = re.compile(
-    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
 )
 
 
@@ -1663,7 +1664,7 @@ def _write_hierarchy_vars(metadata, values):
     metadata["~sc_top"] = levels[-1]
     metadata["~sc_partial"] = "1" if values["partial"] else "0"
     for position, value in enumerate(levels, 1):
-        metadata["~sc_l%d" % position] = value
+        metadata[f"~sc_l{position}"] = value
 
 
 def _write_work_tags(setting, metadata, values, numbering):
@@ -1704,7 +1705,7 @@ def _date_value(setting, begin, end):
     if mode == "begin":
         return begin or end
     if mode == "range" and begin and end and begin != end:
-        return "%s - %s" % (begin, end)
+        return f"{begin} - {end}"
     return end or begin  # "end"
 
 
@@ -2125,10 +2126,10 @@ def _build_option_labels():
         if has_split:
             rows.append(("split", t_("ui.split", "Split into multiple values")))
         for suffix, label in rows:
-            labels["%s_%s" % (key, suffix)] = (key, label)
+            labels[f"{key}_{suffix}"] = (key, label)
         if has_roles:
             for role in _ROLES:
-                labels["%s_role_%s" % (key, role)] = (key, _ROLE_TITLES[role])
+                labels[f"{key}_role_{role}"] = (key, _ROLE_TITLES[role])
     for option, section, label in _OPTION_ROWS:
         labels[option] = (section, label)
     return labels
@@ -2520,14 +2521,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _add_people_box(self, key, note, has_sort, has_split, has_roles):
         form = self._add_box(
-            "%s_enabled" % key, self.api.tr(_SECTION_LABELS[key])
+            f"{key}_enabled", self.api.tr(_SECTION_LABELS[key])
         )
         if note:
             self._note_row(form, self.api.tr(note))
         self._mode_row(
             form,
             self.api.tr("ui.existing_tags", "Existing tags:"),
-            "%s_write_policy" % key,
+            f"{key}_write_policy",
             _WRITE_POLICIES,
         )
         if has_roles:
@@ -2535,22 +2536,22 @@ class SimpleClassicalOptionsPage(OptionsPage):
                 self._mode_row(
                     form,
                     self.api.tr(_ROLE_LABELS[role]),
-                    "%s_role_%s" % (key, role),
+                    f"{key}_role_{role}",
                     _ROLE_MODES,
                 )
         self._text_row(
             form,
             self.api.tr("ui.write_canonical", "Write canonical to:"),
-            "%s_canonical" % key,
+            f"{key}_canonical",
         )
         self._text_row(
             form,
             self.api.tr("ui.write_credited", "Write credited to:"),
-            "%s_credited" % key,
+            f"{key}_credited",
         )
         if has_sort:
             self._text_row(
-                form, self.api.tr("ui.write_sort", "Write sort to:"), "%s_sort" % key
+                form, self.api.tr("ui.write_sort", "Write sort to:"), f"{key}_sort"
             )
         if has_split:
             check = QtWidgets.QCheckBox(
@@ -2563,7 +2564,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
                     "phrases (e.g. “A & B”), or '; ' where none exist.",
                 )
             )
-            self._checks["%s_split" % key] = check
+            self._checks[f"{key}_split"] = check
             form.addRow(check)
         if key == "location":
             check = QtWidgets.QCheckBox(
@@ -2760,8 +2761,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         for medium_index, medium in enumerate(document.get("media") or []):
             for track_index, track in enumerate(medium.get("tracks") or []):
                 self._preview_tracks.addItem(
-                    "%s-%s %s"
-                    % (
+                    "{}-{} {}".format(
                         medium.get("position") or medium_index + 1,
                         track.get("number") or track_index + 1,
                         track.get("title") or "",
@@ -2773,7 +2773,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             (credit.get("name") or "") + (credit.get("joinphrase") or "")
             for credit in document.get("artist-credit") or []
         )
-        self._preview_status.setText("%s — %s" % (artist, document.get("title") or ""))
+        self._preview_status.setText("{} — {}".format(artist, document.get("title") or ""))
 
     def _preview_get_work(self, work_id):
         if work_id in self._preview_works:
@@ -3015,23 +3015,22 @@ class SimpleClassicalOptionsPage(OptionsPage):
             )
 
     def _save_overrides(self):
+        def cell(row, column):
+            item = self.overrides_table.item(row, column)
+            return item.text().strip() if item else ""
+
         rows = []
         for row in range(self.overrides_table.rowCount()):
-
-            def cell(column):
-                item = self.overrides_table.item(row, column)
-                return item.text().strip() if item else ""
-
             try:
-                depth = int(cell(0))
+                depth = int(cell(row, 0))
             except ValueError:
                 continue
             rows.append(
                 {
                     "depth": depth,
-                    "movement": cell(1),
-                    "grouping": cell(2),
-                    "work": cell(3),
+                    "movement": cell(row, 1),
+                    "grouping": cell(row, 2),
+                    "work": cell(row, 3),
                 }
             )
         return json.dumps(rows)
@@ -3235,7 +3234,7 @@ def _is_multi_value(setting, option):
     section writes a single value."""
     for suffix in _PEOPLE_FIELDS:
         if option.endswith(suffix):
-            return bool(setting["%s_split" % option[: -len(suffix)]])
+            return bool(setting[f"{option.removesuffix(suffix)}_split"])
     return False
 
 
@@ -3367,7 +3366,7 @@ def _register_script_variables(api):
     )
     for level in range(1, _SCRIPT_VAR_LEVELS + 1):
         api.register_script_variable(
-            "_sc_l%d" % level,
+            f"_sc_l{level}",
             api.tr(
                 "var.level",
                 "Level {n} of the work hierarchy: 1 is the performed work "
