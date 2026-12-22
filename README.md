@@ -24,7 +24,10 @@ list simply writes nothing.
 
 ## Requirements
 
-- Picard 3.x (for Picard 2.x use the `simple_classical` package instead)
+- Picard 3.x (for Picard 2.x use the `simple_classical` package instead).
+  From Picard 3.1 it also tags in the headless `picard-cli shell`, with
+  the options set in the GUI (the shell shows plugin options but cannot
+  change them).
 - **Options → Metadata → "Use track and release relationships"** must be
   enabled (the plugin warns in the log if it is not).
 
