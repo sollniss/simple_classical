@@ -456,8 +456,8 @@ plugin load. Translations of the plugin description live in
 ## Development environment
 
 The Nix development shell provides Python 3.13, PyQt6, Picard's Python runtime
-dependencies, Pyright, Ruff, and pytest. Picard 3.0.0b7's source is pinned as a
-flake input so the Python LSP can resolve the new `picard.plugin3.api`.
+dependencies, Pyright, Ruff, and pytest. Picard 3.0.6's source is pinned as a
+flake input so the Python LSP can resolve `picard.plugin3.api`.
 
 Enter the environment manually:
 
@@ -474,5 +474,5 @@ environment build if the project was already open. Run both checks with:
 
     check
 
-Update all pinned Nix inputs with `nix flake update`. When updating the Picard
-beta specifically, also change the `picard` input tag in `flake.nix`.
+Update all pinned Nix inputs with `nix flake update`. When moving to a newer
+Picard release, also change the `picard` input tag in `flake.nix`.

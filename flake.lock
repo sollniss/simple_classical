@@ -19,16 +19,16 @@
     "picard": {
       "flake": false,
       "locked": {
-        "lastModified": 1784192759,
-        "narHash": "sha256-kKRYiIZUaqvoqWQbKmtvleOtR+raMcKCFxBG5mtVTXA=",
+        "lastModified": 1796128060,
+        "narHash": "sha256-vm4YUEF9CekhbHImKx9sYvVSQsEm0Iuq+MyV2uRdUJE=",
         "owner": "metabrainz",
         "repo": "picard",
-        "rev": "e49fa76e9e68de3034d0a8f751f92462d7bb7415",
+        "rev": "54c545d5fe567b412413dfa4ab09ce256bbdab5c",
         "type": "github"
       },
       "original": {
         "owner": "metabrainz",
-        "ref": "release-3.0.0b7",
+        "ref": "release-3.0.6",
         "repo": "picard",
         "type": "github"
       }

@@ -4,9 +4,9 @@
     systems.url = "github:nix-systems/default";
 
     # Keep completions and type information aligned with the Picard API this
-    # plugin targets. Update this input when moving to a newer Picard beta.
+    # plugin targets. Update this input when moving to a newer Picard release.
     picard = {
-      url = "github:metabrainz/picard/release-3.0.0b7";
+      url = "github:metabrainz/picard/release-3.0.6";
       flake = false;
     };
   };
@@ -30,7 +30,7 @@
           # Expose the pinned Picard package as a normal site-package without
           # building the entire desktop application.
           picardSource = pkgs.python313.pkgs.toPythonModule (
-            pkgs.runCommand "picard-3.0.0b7-source" { } ''
+            pkgs.runCommand "picard-3.0.6-source" { } ''
               mkdir -p "$out/${pkgs.python313.sitePackages}"
               ln -s "${picard}/picard" "$out/${pkgs.python313.sitePackages}/picard"
             ''
