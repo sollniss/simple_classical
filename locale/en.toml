@@ -37,6 +37,7 @@
 "option.role.composer" = "Composer role"
 "option.role.conductor" = "Conductor role"
 "option.role.orchestra" = "Orchestra role"
+"option.title" = "{section}: {setting}"
 "policy.append" = "Append generated values"
 "policy.if_empty" = "Write only if the tag is empty"
 "policy.merge" = "Merge without duplicates"

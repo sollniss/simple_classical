@@ -2151,8 +2151,12 @@ def _option_titles(api):
     'Composer: Write canonical to'."""
     titles = {}
     for option, (section, label) in _OPTION_LABELS.items():
-        heading = _plain(api.tr(_SECTION_LABELS[section]))
-        titles[option] = "%s: %s" % (heading, api.tr(label).rstrip(" :："))
+        titles[option] = api.tr(
+            "option.title",
+            "{section}: {setting}",
+            section=_plain(api.tr(_SECTION_LABELS[section])),
+            setting=api.tr(label).rstrip(" :："),
+        )
     return titles
 
 

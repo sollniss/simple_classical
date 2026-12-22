@@ -143,6 +143,7 @@
 "option.classical_rules" = "判定ルール"
 "option.depth_overrides" = "深さごとの上書き"
 "option.location_fallback" = "地域へのフォールバック"
+"option.title" = "{section}: {setting}"
 
 # プラグインが提供するスクリプト変数の説明。
 # {label}、{n}、{max}、{section} はプラグインが置き換えるため、

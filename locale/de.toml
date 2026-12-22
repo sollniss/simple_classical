@@ -144,6 +144,7 @@
 "option.classical_rules" = "Erkennungsregeln"
 "option.depth_overrides" = "Überschreibungen pro Tiefe"
 "option.location_fallback" = "Rückgriff auf die Region"
+"option.title" = "{section}: {setting}"
 
 # Beschreibung der Skript-Variablen des Plugins.
 # {label}, {n}, {max} und {section} werden vom Plugin ersetzt und müssen
