@@ -2,6 +2,7 @@ uuid = "05bd3b28-ab1d-4b3d-a752-4ef81d3319f5"
 name = "Simple Classical"
 description = "Lightweight classical-music tagging with a simple, customizable mapping interface."
 api = ["3.0"]
+interfaces = ["qt-gui"]
 version = "0.2.0"
 authors = ["sollniss"]
 license = "GPL-2.0-or-later"
