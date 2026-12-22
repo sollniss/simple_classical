@@ -4,13 +4,13 @@ places) an album waits for."""
 from functools import partial
 from weakref import WeakKeyDictionary
 
-from .compat import _complete_album_task
+from .compat import complete_album_task
 from .mbdata import (
-    _collect_movement_groups,
-    _collect_release_roles,
-    _next_parent_id,
-    _recording_date_span,
-    _rel_entries,
+    collect_movement_groups,
+    collect_release_roles,
+    next_parent_id,
+    recording_date_span,
+    rel_entries,
 )
 
 # Keyed weakly by Album so entries disappear with the album and nothing is
@@ -18,7 +18,7 @@ from .mbdata import (
 _ALBUM_CACHES = WeakKeyDictionary()
 
 
-def _album_cache(album):
+def album_cache(album):
     cache = _ALBUM_CACHES.get(album)
     if cache is None:
         cache = {"works": {}, "roles": None, "groups": None, "locations": None}
@@ -26,23 +26,23 @@ def _album_cache(album):
     return cache
 
 
-def _release_roles(album, release):
-    """_collect_release_roles, computed once per album."""
-    cache = _album_cache(album)
+def release_roles(album, release):
+    """collect_release_roles, computed once per album."""
+    cache = album_cache(album)
     if cache["roles"] is None:
-        cache["roles"] = _collect_release_roles(release)
+        cache["roles"] = collect_release_roles(release)
     return cache["roles"]
 
 
-def _movement_groups(album, release):
-    """_collect_movement_groups, computed once per album."""
-    cache = _album_cache(album)
+def movement_groups(album, release):
+    """collect_movement_groups, computed once per album."""
+    cache = album_cache(album)
     if cache["groups"] is None:
-        cache["groups"] = _collect_movement_groups(release)
+        cache["groups"] = collect_movement_groups(release)
     return cache["groups"]
 
 
-_WORK_INC = "artist-rels+work-rels"
+WORK_INC = "artist-rels+work-rels"
 
 
 def _fetch_work(api, album, work_id, callback):
@@ -53,7 +53,7 @@ def _fetch_work(api, album, work_id, callback):
     request through the task's request_factory lets Picard abort it on album
     removal or timeout.
     """
-    works = _album_cache(album)["works"]
+    works = album_cache(album)["works"]
     entry = works.get(work_id)
     if entry is None:
         works[work_id] = {"callbacks": [callback]}
@@ -68,7 +68,7 @@ def _fetch_work(api, album, work_id, callback):
             request_factory=lambda: api.mb_api.get(
                 "/work/" + work_id,
                 handler,
-                unencoded_queryargs={"inc": _WORK_INC},
+                unencoded_queryargs={"inc": WORK_INC},
                 priority=True,
                 important=True,
             ),
@@ -84,26 +84,26 @@ def _work_response(api, album, work_id, task_id, document, reply, error):
         if error:
             api.logger.warning("error loading work %s", work_id)
             document = None
-        entry = _album_cache(album)["works"][work_id]
+        entry = album_cache(album)["works"][work_id]
         entry["data"] = document
         for callback in entry.pop("callbacks", []):
             callback(document)
     finally:
-        _complete_album_task(api, album, task_id)
+        complete_album_task(api, album, task_id)
 
 
 _PLACE_INC = "place-rels+area-rels"
 _BROWSE_LIMIT = 100
 
 
-def _fetch_locations(api, album, release_id, callback):
+def fetch_locations(api, album, release_id, callback):
     """Fetch the recording locations of a release (once per album), then call
     callback({recording id: entries}).
 
     Picard's own release request does not include place/area relationships,
     so they are browsed separately: one request per 100 recordings.
     """
-    cache = _album_cache(album)
+    cache = album_cache(album)
     entry = cache["locations"]
     if entry is None:
         cache["locations"] = {"callbacks": [callback]}
@@ -153,9 +153,9 @@ def _locations_response(
             recordings = (document or {}).get("recordings") or []
             total = (document or {}).get("recording-count") or 0
         for recording in recordings:
-            places = _rel_entries(recording, "place", "recorded at")
-            areas = _rel_entries(recording, "area", "recorded in")
-            dates = _recording_date_span(recording)
+            places = rel_entries(recording, "place", "recorded at")
+            areas = rel_entries(recording, "area", "recorded in")
+            dates = recording_date_span(recording)
             if places or areas or dates != (None, None):
                 collected[recording["id"]] = {
                     "place": places,
@@ -166,15 +166,15 @@ def _locations_response(
         if not error and recordings and next_offset < total:
             _request_locations(api, album, release_id, next_offset, collected)
         else:
-            entry = _album_cache(album)["locations"]
+            entry = album_cache(album)["locations"]
             entry["data"] = collected
             for callback in entry.pop("callbacks", []):
                 callback(collected)
     finally:
-        _complete_album_task(api, album, task_id)
+        complete_album_task(api, album, task_id)
 
 
-def _resolve_chain(api, album, work_id, callback, _chain=None):
+def resolve_chain(api, album, work_id, callback, _chain=None):
     """Fetch work_id and climb 'part of' parents to the top, then call
     callback(chain); chain[0] is work_id's data, chain[-1] the topmost
     fetched work."""
@@ -185,9 +185,9 @@ def _resolve_chain(api, album, work_id, callback, _chain=None):
             callback(chain)
             return
         chain.append(document)
-        parent_id = _next_parent_id(document, chain)
+        parent_id = next_parent_id(document, chain)
         if parent_id:
-            _resolve_chain(api, album, parent_id, callback, chain)
+            resolve_chain(api, album, parent_id, callback, chain)
         else:
             callback(chain)
 

@@ -8,15 +8,15 @@ from picard.plugin3.api import PluginApi
 
 from .options_page import SimpleClassicalOptionsPage
 from .processors import process_album, process_track
-from .settings import _migrate_options, _register_options
-from .variables import _register_script_variables
+from .settings import migrate_options, register_options
+from .variables import register_script_variables
 
 
 def enable(api: PluginApi) -> None:
     """Called when the plugin is enabled."""
-    _register_options(api)
-    _migrate_options(api.plugin_config)
-    _register_script_variables(api)
+    register_options(api)
+    migrate_options(api.plugin_config)
+    register_script_variables(api)
     api.register_album_metadata_processor(process_album)
     api.register_track_metadata_processor(process_track)
     api.register_options_page(SimpleClassicalOptionsPage)

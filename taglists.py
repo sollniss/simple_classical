@@ -4,7 +4,7 @@ import json
 import re
 
 
-def _parse_taglist(text):
+def parse_taglist(text):
     """'work; _hidden' -> ['work', '~hidden'].  Empty text -> []."""
     tags = []
     for name in re.split(r"[;,]", text or ""):
@@ -17,10 +17,10 @@ def _parse_taglist(text):
     return tags
 
 
-def _write_tags(metadata, taglist, value, policy="replace"):
+def write_tags(metadata, taglist, value, policy="replace"):
     """Write a value to each target according to its section's policy."""
     values = value if isinstance(value, list) else [value]
-    for tag in _parse_taglist(taglist):
+    for tag in parse_taglist(taglist):
         if policy == "if_empty":
             if not metadata.getall(tag):
                 metadata[tag] = value
@@ -37,7 +37,7 @@ def _write_tags(metadata, taglist, value, policy="replace"):
 _TEMPLATE_RE = re.compile(r"%(L\d+|top)(?:\.\.(L\d+|top))?(?:\{([^}]*)\})?%")
 
 
-def _render_template(template, levels):
+def render_template(template, levels):
     """Render a hierarchy template.
 
     levels is bottom-up: levels[0] is the performed work (%L1%), levels[-1]
@@ -71,7 +71,7 @@ def _render_template(template, levels):
     return _TEMPLATE_RE.sub(sub, template or "")
 
 
-def _depth_overrides(setting, logger=None):
+def depth_overrides(setting, logger=None):
     """{depth: {'movement'|'grouping'|'work': template}} from the options."""
     try:
         rows = json.loads(setting["depth_overrides"] or "[]")

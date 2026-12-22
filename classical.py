@@ -3,16 +3,16 @@ user's rules, and the verdict an album's tracks wait for."""
 
 import json
 
-from .fetching import _album_cache, _release_roles
+from .fetching import album_cache, release_roles
 from .mbdata import (
-    _credit_artist_ids,
-    _iter_release_works,
-    _parent_rel,
-    _pick_performance,
-    _rel_entries,
+    credit_artist_ids,
+    iter_release_works,
+    parent_rel,
+    pick_performance,
+    rel_entries,
 )
-from .settings import _CLASSICAL_SIGNALS, _DEFAULT_CLASSICAL_RULES
-from .taglists import _parse_taglist
+from .settings import CLASSICAL_SIGNALS, DEFAULT_CLASSICAL_RULES
+from .taglists import parse_taglist
 
 # Signals read from relationships, which Picard only fetches with 'Use track
 # and release relationships' enabled.  Without it they are not false, they
@@ -22,7 +22,7 @@ _RELATIONSHIP_SIGNALS = frozenset(
 )
 
 
-def _genre_keywords(setting):
+def genre_keywords(setting):
     return {
         part.strip().lower()
         for part in (setting["classical_genres"] or "").split(";")
@@ -73,7 +73,7 @@ def _tagged_files(album, taglist, value):
     orig_metadata is what the file holds on disk, not what this session has
     already written to it.
     """
-    tags = _parse_taglist(taglist)
+    tags = parse_taglist(taglist)
     iterfiles = getattr(album, "iterfiles", None)
     if not tags or iterfiles is None:
         return set(), False
@@ -96,7 +96,7 @@ def _tagged_files(album, taglist, value):
     return ids, unplaceable
 
 
-def _unavailable_signals(global_setting):
+def unavailable_signals(global_setting):
     """Signals whose source data Picard was not asked to fetch.
 
     Both switches live in Picard's own Options > Metadata, and without them
@@ -111,48 +111,48 @@ def _unavailable_signals(global_setting):
     return frozenset(unavailable)
 
 
-def _track_signals(track, credit_ids, genre, tagged):
+def track_signals(track, credit_ids, genre, tagged):
     """The signals judged from one track's own recording and work.
 
     'genre' is release-level (MusicBrainz has no per-track genres) and so is
     passed down unchanged; 'tagged' is decided per track by the caller.
     """
     recording = track.get("recording") or {}
-    performance = _pick_performance(recording)
+    performance = pick_performance(recording)
     work = performance["work"] if performance else None
     composer_ids = (
-        {entry["id"] for entry in _rel_entries(work, "artist", "composer")}
+        {entry["id"] for entry in rel_entries(work, "artist", "composer")}
         if work
         else set()
     )
     return {
         "composer": bool(composer_ids),
         "conductor_orchestra": bool(
-            _rel_entries(recording, "artist", "conductor")
-            or _rel_entries(recording, "artist", "performing orchestra")
+            rel_entries(recording, "artist", "conductor")
+            or rel_entries(recording, "artist", "performing orchestra")
         ),
         "composer_in_credit": bool(credit_ids & composer_ids),
         "genre": genre,
-        "multi_movement": bool(work and _parent_rel(work)),
+        "multi_movement": bool(work and parent_rel(work)),
         "tagged": tagged,
     }
 
 
 def _release_track_signals(release, genre, tagged_ids, unplaceable):
     """{track id: signals}, each track judged on its own."""
-    credit_ids = _credit_artist_ids(release)
+    credit_ids = credit_artist_ids(release)
     result = {}
     for medium in release.get("media") or []:
         for track in medium.get("tracks") or []:
             recording = track.get("recording") or {}
             own = {track.get("id"), recording.get("id")} - {None}
-            result[track.get("id")] = _track_signals(
+            result[track.get("id")] = track_signals(
                 track, credit_ids, genre, bool(own & tagged_ids) or unplaceable
             )
     return result
 
 
-def _classical_signals(release, roles, keywords, with_genres=True, tagged=False):
+def classical_signals(release, roles, keywords, with_genres=True, tagged=False):
     """The per-release detection signals, all computed from the release
     document (no extra requests).
 
@@ -160,7 +160,7 @@ def _classical_signals(release, roles, keywords, with_genres=True, tagged=False)
     than from MusicBrainz, so it is passed in - the options preview has no
     files to look at and leaves it False.
     """
-    credit_ids = _credit_artist_ids(release)
+    credit_ids = credit_artist_ids(release)
     return {
         "composer": bool(roles["composer"]["ids"]),
         "conductor_orchestra": bool(
@@ -168,14 +168,12 @@ def _classical_signals(release, roles, keywords, with_genres=True, tagged=False)
         ),
         "composer_in_credit": bool(credit_ids & roles["composer"]["ids"]),
         "genre": bool(keywords & _genre_names(release)) if with_genres else False,
-        "multi_movement": any(
-            _parent_rel(work) for work in _iter_release_works(release)
-        ),
+        "multi_movement": any(parent_rel(work) for work in iter_release_works(release)),
         "tagged": tagged,
     }
 
 
-def _classical_rules(setting, logger=None):
+def classical_rules(setting, logger=None):
     """The rule rows as a list of {signal: 'require'|'exclude'} dicts;
     rows without any constraint are dropped (they would match anything)."""
     try:
@@ -185,7 +183,7 @@ def _classical_rules(setting, logger=None):
     if not isinstance(rows, list):
         if logger is not None:
             logger.warning("invalid classical detection rules; using the defaults")
-        rows = json.loads(_DEFAULT_CLASSICAL_RULES)
+        rows = json.loads(DEFAULT_CLASSICAL_RULES)
     rules = []
     for row in rows:
         if not isinstance(row, dict):
@@ -193,14 +191,14 @@ def _classical_rules(setting, logger=None):
         rule = {
             signal: mode
             for signal, mode in row.items()
-            if signal in _CLASSICAL_SIGNALS and mode in ("require", "exclude")
+            if signal in CLASSICAL_SIGNALS and mode in ("require", "exclude")
         }
         if rule:
             rules.append(rule)
     return rules
 
 
-def _match_classical_rule(rules, signals):
+def match_classical_rule(rules, signals):
     """Index of the first matching rule, or None."""
     for index, rule in enumerate(rules):
         if all(
@@ -218,7 +216,7 @@ def _match_classical_rule(rules, signals):
 # album tasks, so all writes still land before the album finishes loading.
 
 
-def _start_album(setting, album, release_node, unavailable=()):
+def start_album(setting, album, release_node, unavailable=()):
     """Reset the per-load coordinator (track count, signals, finishers).
 
     A disabled section detects nothing at all: the signals are left unread,
@@ -243,10 +241,10 @@ def _start_album(setting, album, release_node, unavailable=()):
             setting["classical_detect_tag"],
             setting["classical_detect_value"],
         )
-        signals = _classical_signals(
+        signals = classical_signals(
             release_node,
-            _release_roles(album, release_node),
-            _genre_keywords(setting),
+            release_roles(album, release_node),
+            genre_keywords(setting),
             tagged=bool(tagged_ids) or unplaceable,
         )
         if setting["classical_scope"] == "track":
@@ -263,7 +261,7 @@ def _start_album(setting, album, release_node, unavailable=()):
         "decided": None,
         "track_decided": None,
     }
-    _album_cache(album)["coord"] = coord
+    album_cache(album)["coord"] = coord
     return coord
 
 
@@ -277,7 +275,7 @@ def _decide_album(setting, coord, logger=None):
     calling such a release 'not classical' would gate all tagging away on
     evidence the plugin never had.
     """
-    rules = _classical_rules(setting, logger) if coord["signals"] is not None else []
+    rules = classical_rules(setting, logger) if coord["signals"] is not None else []
     usable = [rule for rule in rules if not (coord["unavailable"] & set(rule))]
     if coord["signals"] is None or (rules and not usable):
         if rules and not usable and logger is not None:
@@ -302,7 +300,7 @@ def _decide_album(setting, coord, logger=None):
 
 def _decision(rules, signals):
     """(write, verdict) for one set of signals; the gate follows the verdict."""
-    verdict = _match_classical_rule(rules, signals) is not None
+    verdict = match_classical_rule(rules, signals) is not None
     return (verdict, verdict)
 
 
@@ -314,7 +312,7 @@ def _decision_for(coord, track_id):
     return coord["decided"]
 
 
-def _signals_for(coord, track_id):
+def signals_for(coord, track_id):
     """The signals behind that decision, for the script variables."""
     per_track = coord["track_signals"]
     if per_track is not None and track_id in per_track:
@@ -322,7 +320,7 @@ def _signals_for(coord, track_id):
     return coord["signals"]
 
 
-def _when_decided(
+def when_decided(
     setting, coord, finisher, track_done=False, logger=None, track_id=None
 ):
     """Run finisher(write, verdict) once the verdict that applies is known.
@@ -344,13 +342,13 @@ def _when_decided(
         _decide_album(setting, coord, logger)
 
 
-def _write_verdict_vars(metadata, signals, verdict):
+def write_verdict_vars(metadata, signals, verdict):
     metadata["~sc_classical"] = "1" if verdict else "0"
     for name, value in signals.items():
         metadata["~sc_sig_" + name] = "1" if value else "0"
 
 
-def _write_classical_tag(setting, metadata, verdict):
+def write_classical_tag(setting, metadata, verdict):
     """Keep the marker tag in step with the verdict, so a later run can read
     it back as the 'tagged' signal.
 
@@ -362,7 +360,7 @@ def _write_classical_tag(setting, metadata, verdict):
     already has, so a marker nobody writes any more would survive on disk
     and keep confirming itself.
     """
-    targets = _parse_taglist(setting["tag_classical"])
+    targets = parse_taglist(setting["tag_classical"])
     if not targets:
         return
     value = (

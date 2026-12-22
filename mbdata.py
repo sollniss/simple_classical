@@ -66,7 +66,7 @@ def _performance_score(rel):
     return score
 
 
-def _pick_performance(recording):
+def pick_performance(recording):
     """Pick the most plausible performance relationship of a recording."""
     return _pick_rel(_work_rels(recording, "performance"), _performance_score)
 
@@ -93,7 +93,7 @@ _CONTAINER_WORK_TYPES = {
 }
 
 
-def _parent_rel(work):
+def parent_rel(work):
     """Pick the 'part of' parent to climb to when a work has several.
 
     A work can sit in more than one hierarchy (a movement of a symphony
@@ -115,7 +115,7 @@ def _parent_rel(work):
             return None
         parent_title = parent.get("title") or ""
         value = 0
-        if parent_title and _strip_parent_title(title, parent_title) != title:
+        if parent_title and strip_parent_title(title, parent_title) != title:
             value += 3
         if rel.get("ordering-key") is not None:
             value += 2
@@ -126,7 +126,7 @@ def _parent_rel(work):
     return _pick_rel(_work_rels(work, "parts", "backward"), score)
 
 
-def _composer_rels(work):
+def composer_rels(work):
     for rel in _work_rels(work, target="artist"):
         if rel.get("type") == "composer":
             yield rel
@@ -139,7 +139,7 @@ def _composer_rels(work):
 _PARENT_SEP_RE = re.compile(r"^\s*[:,;./\-–—]\s*|^\s+")
 
 
-def _strip_parent_title(title, parent_title):
+def strip_parent_title(title, parent_title):
     """'Symphony no. 9 ...: IV. Finale' -> 'IV. Finale' given the parent.
 
     Exactly one separator is consumed, so an ellipsis after ': ' survives.
@@ -156,14 +156,14 @@ def _strip_parent_title(title, parent_title):
     return title
 
 
-def _key_attribute(work):
+def key_attribute(work):
     for attr in work.get("attributes") or []:
         if attr.get("type") == "Key" and attr.get("value"):
             return attr["value"]
     return None
 
 
-def _year_span(rels):
+def year_span(rels):
     """'1822-1824' (or '1808') from the begin/end dates of relationships."""
     begins = sorted(r["begin"][:4] for r in rels if r.get("begin"))
     ends = sorted(r["end"][:4] for r in rels if r.get("end"))
@@ -174,7 +174,7 @@ def _year_span(rels):
     return first if first == last else f"{first}-{last}"
 
 
-def _iter_release_works(release):
+def iter_release_works(release):
     for medium in release.get("media") or []:
         for track in medium.get("tracks") or []:
             recording = track.get("recording") or {}
@@ -183,7 +183,7 @@ def _iter_release_works(release):
                     yield rel["work"]
 
 
-def _credit_entries(credits, indexes):
+def credit_entries(credits, indexes):
     """Entries for artist-credit members; 'join' is the string used before
     the *next* entry when writing a single joined value (the credit's own
     join phrase where the credits are still adjacent, otherwise '; ')."""
@@ -207,7 +207,7 @@ def _credit_entries(credits, indexes):
     return entries
 
 
-def _rel_entries(entity, target, reltype):
+def rel_entries(entity, target, reltype):
     """Entries for the targets of relationships of one type, deduplicated.
     Works for artists, places and areas (places have no sort name; the
     plain name is used then)."""
@@ -229,23 +229,23 @@ def _rel_entries(entity, target, reltype):
     return entries
 
 
-def _location_entries(recording, area_fallback):
+def location_entries(recording, area_fallback):
     """'recorded at' places, optionally falling back to 'recorded in'
     areas."""
-    entries = _rel_entries(recording, "place", "recorded at")
+    entries = rel_entries(recording, "place", "recorded at")
     if not entries and area_fallback:
-        entries = _rel_entries(recording, "area", "recorded in")
+        entries = rel_entries(recording, "area", "recorded in")
     return entries
 
 
-_ROLES = ("composer", "conductor", "orchestra")
+ROLES = ("composer", "conductor", "orchestra")
 
 
-def _collect_release_roles(release):
+def collect_release_roles(release):
     """Release-wide role data ({role: {"ids", "entries"}}): conductors and
     orchestras from all recordings, composers from all performed works."""
-    entries = {role: [] for role in _ROLES}
-    seen = {role: set() for role in _ROLES}
+    entries = {role: [] for role in ROLES}
+    seen = {role: set() for role in ROLES}
 
     def collect(role, found):
         for entry in found:
@@ -256,36 +256,36 @@ def _collect_release_roles(release):
     for medium in release.get("media") or []:
         for track in medium.get("tracks") or []:
             recording = track.get("recording") or {}
-            collect("conductor", _rel_entries(recording, "artist", "conductor"))
+            collect("conductor", rel_entries(recording, "artist", "conductor"))
             collect(
-                "orchestra", _rel_entries(recording, "artist", "performing orchestra")
+                "orchestra", rel_entries(recording, "artist", "performing orchestra")
             )
-    for work in _iter_release_works(release):
-        collect("composer", _rel_entries(work, "artist", "composer"))
-    return {role: {"ids": seen[role], "entries": entries[role]} for role in _ROLES}
+    for work in iter_release_works(release):
+        collect("composer", rel_entries(work, "artist", "composer"))
+    return {role: {"ids": seen[role], "entries": entries[role]} for role in ROLES}
 
 
-def _track_roles(release_roles, recording, work):
+def track_roles(release_roles, recording, work):
     """Role data for one track's artist rules: removal matches release-wide
     role members, additions use this track's own conductor/orchestra and
     the performed work's composers."""
     return {
         "composer": {
             "ids": release_roles["composer"]["ids"],
-            "entries": (_rel_entries(work, "artist", "composer") if work else []),
+            "entries": (rel_entries(work, "artist", "composer") if work else []),
         },
         "conductor": {
             "ids": release_roles["conductor"]["ids"],
-            "entries": _rel_entries(recording, "artist", "conductor"),
+            "entries": rel_entries(recording, "artist", "conductor"),
         },
         "orchestra": {
             "ids": release_roles["orchestra"]["ids"],
-            "entries": _rel_entries(recording, "artist", "performing orchestra"),
+            "entries": rel_entries(recording, "artist", "performing orchestra"),
         },
     }
 
 
-def _collect_movement_groups(release):
+def collect_movement_groups(release):
     """Map track id -> (movementnumber, movementtotal).
 
     Tracks on the same medium that belong to the same parent work form one
@@ -299,10 +299,10 @@ def _collect_movement_groups(release):
         for track in sorted(
             medium.get("tracks") or [], key=lambda t: t.get("position") or 0
         ):
-            rel = _pick_performance(track.get("recording") or {})
+            rel = pick_performance(track.get("recording") or {})
             if not rel:
                 continue
-            parent = _parent_rel(rel["work"])
+            parent = parent_rel(rel["work"])
             group = parent["work"]["id"] if parent else rel["work"]["id"]
             members.setdefault(group, []).append(track["id"])
         for track_ids in members.values():
@@ -314,18 +314,18 @@ def _collect_movement_groups(release):
 # The hierarchy is climbed to its top, so the usable levels (%L1%, %L2%, …)
 # follow the data.  This is only a backstop against runaway request chains
 # from absurdly deep hierarchies; cycles are caught separately.
-_MAX_DEPTH = 32
+MAX_DEPTH = 32
 
 
-def _next_parent_id(document, chain):
+def next_parent_id(document, chain):
     """The work to climb to after document, or None at the end of the climb.
 
     The climb ends at a work without a parent, at a work already in the
     chain ('part of' cycles do occur in the data) or at the depth backstop.
     document is expected to be the last entry of chain."""
-    if len(chain) >= _MAX_DEPTH:
+    if len(chain) >= MAX_DEPTH:
         return None
-    parent = _parent_rel(document)
+    parent = parent_rel(document)
     if not parent:
         return None
     parent_id = parent["work"]["id"]
@@ -334,23 +334,23 @@ def _next_parent_id(document, chain):
     return parent_id
 
 
-def _levels_from_docs(docs):
+def levels_from_docs(docs):
     """Bottom-up relative titles: each level stripped of its parent's title,
     the topmost level keeping its full title."""
     levels = []
     for position, doc in enumerate(docs):
         title = doc.get("title") or ""
         if position + 1 < len(docs):
-            title = _strip_parent_title(title, docs[position + 1].get("title") or "")
+            title = strip_parent_title(title, docs[position + 1].get("title") or "")
         levels.append(title)
     return levels
 
 
-def _credit_artist_ids(release):
+def credit_artist_ids(release):
     return {credit["artist"]["id"] for credit in release.get("artist-credit") or []}
 
 
-def _date_value(setting, begin, end):
+def date_value(setting, begin, end):
     mode = setting["recording_date_mode"]
     if mode == "begin":
         return begin or end
@@ -359,31 +359,31 @@ def _date_value(setting, begin, end):
     return end or begin  # "end"
 
 
-def _span_score(begin, end):
+def span_score(begin, end):
     """Precision/completeness of a date span: day-precise endpoints score
     higher than month- or year-only ones, and two endpoints beat one."""
     return len(begin or "") + len(end or "")
 
 
 # both endpoints day-precise ('YYYY-MM-DD'): no other span can score higher
-_FULL_SPAN_SCORE = 20
+FULL_SPAN_SCORE = 20
 
 
-def _performance_span(performance):
+def performance_span(performance):
     if not performance:
         return (None, None)
     return (performance.get("begin"), performance.get("end"))
 
 
-def _best_span(performance_span, place_span):
+def best_span(performance_span, place_span):
     """The more precise of the two spans; the performance relationship (the
     canonical recording date) wins ties."""
-    if _span_score(*place_span) > _span_score(*performance_span):
+    if span_score(*place_span) > span_score(*performance_span):
         return place_span
     return performance_span
 
 
-def _recording_date_span(recording):
+def recording_date_span(recording):
     """(begin, end) from the recording's 'recorded at'/'recorded in'
     relationship dates.
 

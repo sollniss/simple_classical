@@ -6,25 +6,25 @@ from typing import ClassVar
 from picard.plugin3.api import OptionsPage, PageOptionConfigs
 from PyQt6 import QtCore, QtWidgets
 
-from .classical import _unavailable_signals
-from .fetching import _WORK_INC
+from .classical import unavailable_signals
+from .fetching import WORK_INC
 from .i18n import t_
-from .mbdata import _ROLES
-from .preview import _MBID_RE, _PREVIEW_INC, _preview_sections
+from .mbdata import ROLES
+from .preview import MBID_RE, PREVIEW_INC, preview_sections
 from .settings import (
-    _CLASSICAL_SCOPES,
-    _CLASSICAL_SIGNAL_LABELS,
-    _CLASSICAL_SIGNALS,
-    _DATE_MODES,
-    _OPTION_LABELS,
-    _PEOPLE_UI,
-    _ROLE_MODES,
-    _RULE_CELL_MODES,
-    _SECTION_LABELS,
-    _TAG_PRESETS,
-    _WRITE_POLICIES,
+    CLASSICAL_SCOPES,
+    CLASSICAL_SIGNAL_LABELS,
+    CLASSICAL_SIGNALS,
+    DATE_MODES,
+    OPTION_LABELS,
+    PEOPLE_UI,
+    ROLE_MODES,
+    RULE_CELL_MODES,
+    SECTION_LABELS,
+    TAG_PRESETS,
+    WRITE_POLICIES,
 )
-from .variables import _register_script_variables
+from .variables import register_script_variables
 
 # Row labels of the preview.
 _FIELD_LABELS = {
@@ -38,9 +38,7 @@ _FIELD_LABELS = {
 
 # sections with a "Write sort to" field; the preview shows no sort row for
 # the others (e.g. location - places have no sort names)
-_SORT_SECTIONS = {
-    key for key, _note, has_sort, _split, _roles in _PEOPLE_UI if has_sort
-}
+_SORT_SECTIONS = {key for key, _note, has_sort, _split, _roles in PEOPLE_UI if has_sort}
 
 _TEMPLATE_HELP = t_(
     "work.template_help",
@@ -73,7 +71,7 @@ def _page_options():
     its option (see SimpleClassicalOptionsPage.__init__), so the mapping is
     the identity."""
     options: PageOptionConfigs = {}
-    for option in _OPTION_LABELS:
+    for option in OPTION_LABELS:
         options[option] = {} if option in _UNSTYLED_OPTIONS else {"widgets": [option]}
     return options
 
@@ -127,7 +125,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._add_preset_box()
         self._add_preview_box()
         self._add_classical_box()
-        for key, note, has_sort, has_split, has_roles in _PEOPLE_UI:
+        for key, note, has_sort, has_split, has_roles in PEOPLE_UI:
             self._add_people_box(key, note, has_sort, has_split, has_roles)
         # everything read straight off the release/recording first (people,
         # location above, date here), then the work-derived sections
@@ -136,13 +134,13 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._add_work_box()
         self._add_simple_box(
             "key_enabled",
-            self.api.tr(_SECTION_LABELS["key"]),
+            self.api.tr(SECTION_LABELS["key"]),
             [(self.api.tr("ui.write_to", "Write to:"), "tag_key")],
             "key",
         )
         self._add_simple_box(
             "workyear_enabled",
-            self.api.tr(_SECTION_LABELS["workyear"]),
+            self.api.tr(SECTION_LABELS["workyear"]),
             [
                 (self.api.tr("ui.write_to", "Write to:"), "tag_work_year"),
                 (self.api.tr("ui.suffix", "Suffix:"), "composed_suffix"),
@@ -181,7 +179,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._layout.addWidget(box)
         form = QtWidgets.QFormLayout(box)
         self._preset_combo = QtWidgets.QComboBox()
-        for key, label, _values in _TAG_PRESETS:
+        for key, label, _values in TAG_PRESETS:
             self._preset_combo.addItem(self.api.tr(label), key)
         apply_button = QtWidgets.QPushButton(
             self.api.tr("preset.apply", "Apply preset")
@@ -203,7 +201,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _apply_preset(self):
         selected = self._preset_combo.currentData()
-        for key, _label, values in _TAG_PRESETS:
+        for key, _label, values in TAG_PRESETS:
             if key != selected:
                 continue
             for option, value in values.items():
@@ -242,7 +240,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _add_classical_box(self):
         form = self._add_box(
-            "classical_enabled", self.api.tr(_SECTION_LABELS["classical"])
+            "classical_enabled", self.api.tr(SECTION_LABELS["classical"])
         )
         self._note_row(
             form,
@@ -263,7 +261,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form,
             self.api.tr("classical.scope", "Judge:"),
             "classical_scope",
-            _CLASSICAL_SCOPES,
+            CLASSICAL_SCOPES,
         )
         self._note_row(
             form,
@@ -289,11 +287,11 @@ class SimpleClassicalOptionsPage(OptionsPage):
             self.api.tr("classical.detect_value", "Detect tag value:"),
             "classical_detect_value",
         )
-        self.rules_table = QtWidgets.QTableWidget(0, len(_CLASSICAL_SIGNALS))
+        self.rules_table = QtWidgets.QTableWidget(0, len(CLASSICAL_SIGNALS))
         self.rules_table.setHorizontalHeaderLabels(
             [
-                self.api.tr(_CLASSICAL_SIGNAL_LABELS[signal])
-                for signal in _CLASSICAL_SIGNALS
+                self.api.tr(CLASSICAL_SIGNAL_LABELS[signal])
+                for signal in CLASSICAL_SIGNALS
             ]
         )
         horizontal_header = self.rules_table.horizontalHeader()
@@ -353,9 +351,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         row = self.rules_table.rowCount()
         self.rules_table.insertRow(row)
         values = values if isinstance(values, dict) else {}
-        for column, signal in enumerate(_CLASSICAL_SIGNALS):
+        for column, signal in enumerate(CLASSICAL_SIGNALS):
             combo = QtWidgets.QComboBox()
-            for value, label in _RULE_CELL_MODES:
+            for value, label in RULE_CELL_MODES:
                 combo.addItem(self.api.tr(label), value)
             combo.setCurrentIndex(max(combo.findData(values.get(signal) or ""), 0))
             combo.currentIndexChanged.connect(self._schedule_preview_refresh)
@@ -382,7 +380,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         rules = []
         for row in range(self.rules_table.rowCount()):
             rule = {}
-            for column, signal in enumerate(_CLASSICAL_SIGNALS):
+            for column, signal in enumerate(CLASSICAL_SIGNALS):
                 combo = self.rules_table.cellWidget(row, column)
                 value = (
                     combo.currentData()
@@ -430,22 +428,22 @@ class SimpleClassicalOptionsPage(OptionsPage):
         form.addRow(row_label, combo)
 
     def _add_people_box(self, key, note, has_sort, has_split, has_roles):
-        form = self._add_box(f"{key}_enabled", self.api.tr(_SECTION_LABELS[key]))
+        form = self._add_box(f"{key}_enabled", self.api.tr(SECTION_LABELS[key]))
         if note:
             self._note_row(form, self.api.tr(note))
         self._mode_row(
             form,
             self.api.tr("ui.existing_tags", "Existing tags:"),
             f"{key}_write_policy",
-            _WRITE_POLICIES,
+            WRITE_POLICIES,
         )
         if has_roles:
-            for role in _ROLES:
+            for role in ROLES:
                 self._mode_row(
                     form,
                     self.api.tr(_ROLE_LABELS[role]),
                     f"{key}_role_{role}",
-                    _ROLE_MODES,
+                    ROLE_MODES,
                 )
         self._text_row(
             form,
@@ -494,13 +492,13 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preview_row(form, key)
 
     def _add_work_box(self):
-        form = self._add_box("work_enabled", self.api.tr(_SECTION_LABELS["work"]))
+        form = self._add_box("work_enabled", self.api.tr(SECTION_LABELS["work"]))
         self._note_row(form, self.api.tr(_TEMPLATE_HELP))
         self._mode_row(
             form,
             self.api.tr("ui.existing_tags", "Existing tags:"),
             "work_write_policy",
-            _WRITE_POLICIES,
+            WRITE_POLICIES,
         )
         self._text_row(
             form, self.api.tr("work.movement_value", "Movement value:"), "tpl_movement"
@@ -585,7 +583,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form,
             self.api.tr("ui.existing_tags", "Existing tags:"),
             policy_option,
-            _WRITE_POLICIES,
+            WRITE_POLICIES,
         )
         for row_label, option in rows:
             self._text_row(form, row_label, option)
@@ -593,7 +591,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             self._preview_row(form, preview_key)
 
     def _add_recdate_box(self):
-        form = self._add_box("recdate_enabled", self.api.tr(_SECTION_LABELS["recdate"]))
+        form = self._add_box("recdate_enabled", self.api.tr(SECTION_LABELS["recdate"]))
         self._note_row(
             form,
             self.api.tr(
@@ -610,7 +608,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form,
             self.api.tr("ui.existing_tags", "Existing tags:"),
             "recdate_write_policy",
-            _WRITE_POLICIES,
+            WRITE_POLICIES,
         )
         self._text_row(
             form, self.api.tr("ui.write_to", "Write to:"), "tag_recordingdate"
@@ -619,7 +617,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form,
             self.api.tr("ui.date_style", "Date style:"),
             "recording_date_mode",
-            _DATE_MODES,
+            DATE_MODES,
         )
         self._preview_row(form, "recordingdate")
 
@@ -627,7 +625,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _load_preview(self):
         text = self._preview_input.text().strip()
-        match = _MBID_RE.search(text)
+        match = MBID_RE.search(text)
         if not match or ("musicbrainz.org" in text and "/release/" not in text):
             self._preview_status.setText(
                 self.api.tr(
@@ -654,7 +652,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self.api.mb_api.get(
             "/release/" + match.group(0).lower(),
             handler,
-            unencoded_queryargs={"inc": _PREVIEW_INC},
+            unencoded_queryargs={"inc": PREVIEW_INC},
         )
 
     def _preview_loaded(self, document, error):
@@ -712,7 +710,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             self._schedule_preview_refresh()
 
         self.api.mb_api.get(
-            "/work/" + work_id, handler, unencoded_queryargs={"inc": _WORK_INC}
+            "/work/" + work_id, handler, unencoded_queryargs={"inc": WORK_INC}
         )
 
     def _ui_settings(self):
@@ -784,8 +782,8 @@ class SimpleClassicalOptionsPage(OptionsPage):
         use_genres = bool(self.api.global_config.setting["use_genres"])
         # the preview always fetches relationships, but a real run only has
         # them when Picard is set to, so it is shown the way a run would see it
-        unavailable = _unavailable_signals(self.api.global_config.setting)
-        sections, pending = _preview_sections(
+        unavailable = unavailable_signals(self.api.global_config.setting)
+        sections, pending = preview_sections(
             self._ui_settings(),
             release,
             track,
@@ -822,7 +820,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             yes = self.api.tr("preview.signal_yes", "yes")
             no = self.api.tr("preview.signal_no", "no")
             classical_rows = [("", verdict)]
-            for signal in _CLASSICAL_SIGNALS:
+            for signal in CLASSICAL_SIGNALS:
                 value = yes if info["signals"][signal] else no
                 if signal in unavailable:
                     value = self.api.tr(
@@ -836,7 +834,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
                     )
                 classical_rows.append(
                     (
-                        self.api.tr(_CLASSICAL_SIGNAL_LABELS[signal]),
+                        self.api.tr(CLASSICAL_SIGNAL_LABELS[signal]),
                         value,
                     )
                 )
@@ -988,4 +986,4 @@ class SimpleClassicalOptionsPage(OptionsPage):
         setting["classical_rules"] = self._save_rules()
         # A tag name may have changed; announce the variables under the names
         # now configured rather than the ones from when the plugin was enabled.
-        _register_script_variables(self.api)
+        register_script_variables(self.api)

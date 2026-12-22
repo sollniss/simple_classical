@@ -2,11 +2,11 @@
 location, ...): credits adjusted by the role rules and written as
 canonical, credited and sort names."""
 
-from .mbdata import _ROLES, _credit_entries
-from .taglists import _write_tags
+from .mbdata import ROLES, credit_entries
+from .taglists import write_tags
 
 
-def _adjust_credit(setting, section, credits, roles):
+def adjust_credit(setting, section, credits, roles):
     """Apply the section's per-role keep/remove/add rules to the release
     artist credit.
 
@@ -15,7 +15,7 @@ def _adjust_credit(setting, section, credits, roles):
     """
     remove_ids, additions = set(), []
     present = {credit["artist"]["id"] for credit in credits}
-    for role in _ROLES:
+    for role in ROLES:
         action = setting[f"{section}_role_{role}"]
         role_data = roles.get(role) or {}
         if action == "remove":
@@ -30,7 +30,7 @@ def _adjust_credit(setting, section, credits, roles):
         for i, credit in enumerate(credits)
         if credit["artist"]["id"] not in remove_ids
     ]
-    return _credit_entries(credits, indexes) + additions
+    return credit_entries(credits, indexes) + additions
 
 
 def _join_entries(entries, field):
@@ -42,7 +42,7 @@ def _join_entries(entries, field):
     return "".join(parts)
 
 
-def _people_values(setting, key, entries):
+def people_values(setting, key, entries):
     """The (canonical, credited, sort) values a people section produces."""
     if setting[f"{key}_split"]:
         return (
@@ -57,19 +57,19 @@ def _people_values(setting, key, entries):
     )
 
 
-def _apply_people(setting, metadata, key, entries):
+def apply_people(setting, metadata, key, entries):
     if not setting[f"{key}_enabled"] or not entries:
         return
-    canonical, credited, sort_names = _people_values(setting, key, entries)
+    canonical, credited, sort_names = people_values(setting, key, entries)
     policy = setting[f"{key}_write_policy"]
-    _write_tags(metadata, setting[f"{key}_canonical"], canonical, policy)
-    _write_tags(metadata, setting[f"{key}_credited"], credited, policy)
-    _write_tags(metadata, setting[f"{key}_sort"], sort_names, policy)
+    write_tags(metadata, setting[f"{key}_canonical"], canonical, policy)
+    write_tags(metadata, setting[f"{key}_credited"], credited, policy)
+    write_tags(metadata, setting[f"{key}_sort"], sort_names, policy)
 
 
-def _apply_location(setting, metadata, recording_id, locations):
+def apply_location(setting, metadata, recording_id, locations):
     found = locations.get(recording_id) or {}
     entries = found.get("place") or []
     if not entries and setting["location_area_fallback"]:
         entries = found.get("area") or []
-    _apply_people(setting, metadata, "location", entries)
+    apply_people(setting, metadata, "location", entries)

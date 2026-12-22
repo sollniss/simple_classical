@@ -4,7 +4,7 @@ labels shared by the options page, the profiles and the script variables."""
 import json
 
 from .i18n import t_
-from .mbdata import _ROLES
+from .mbdata import ROLES
 
 # People-like sections: each writes canonical/credited/sort tag lists and can
 # split multiple people into multi-value tags or join them into one value.
@@ -29,7 +29,7 @@ SECTION_DEFAULTS = {
 # by user-defined rules.  A release is classical if any rule matches; a
 # rule matches when all its 'require' signals hold and none of its
 # 'exclude' signals does.
-_CLASSICAL_SIGNALS = (
+CLASSICAL_SIGNALS = (
     "composer",
     "conductor_orchestra",
     "composer_in_credit",
@@ -38,7 +38,7 @@ _CLASSICAL_SIGNALS = (
     "tagged",
 )
 
-_DEFAULT_CLASSICAL_RULES = json.dumps(
+DEFAULT_CLASSICAL_RULES = json.dumps(
     [
         {"composer": "require", "conductor_orchestra": "require"},
         {"composer": "require", "composer_in_credit": "require"},
@@ -60,7 +60,7 @@ _EXTRA_DEFAULTS = [
     # classical detection; the gate is off by default (tag every release)
     ("classical_enabled", False),
     ("classical_scope", "track"),
-    ("classical_rules", _DEFAULT_CLASSICAL_RULES),
+    ("classical_rules", DEFAULT_CLASSICAL_RULES),
     (
         "classical_genres",
         (
@@ -127,7 +127,7 @@ def _default_options():
     return defaults
 
 
-def _register_options(api):
+def register_options(api):
     """Register all options in the plugin's private config section.
 
     The option type (text/bool) is inferred from the default value.  Every
@@ -168,7 +168,7 @@ _DEFAULT_MIGRATIONS = [
 ]
 
 
-def _migrate_options(config):
+def migrate_options(config):
     if config["defaults_version"] >= _DEFAULTS_VERSION:
         return
     for option, old_defaults, new_default in _DEFAULT_MIGRATIONS:
@@ -179,7 +179,7 @@ def _migrate_options(config):
 
 # Section headings; the options page puts them on its boxes and the profile
 # titles start with them.
-_SECTION_LABELS = {
+SECTION_LABELS = {
     "title": t_("section.title.label", "Title"),
     "artist": t_("section.artist.label", "Artist"),
     "albumartist": t_("section.albumartist.label", "Album artist"),
@@ -195,7 +195,7 @@ _SECTION_LABELS = {
     "workyear": t_("section.workyear.label", "Composition year"),
 }
 
-_PEOPLE_UI = [
+PEOPLE_UI = [
     (
         "title",
         t_(
@@ -280,13 +280,13 @@ _PEOPLE_UI = [
 ]
 
 # mode tables: (stored value, label)
-_ROLE_MODES = [
+ROLE_MODES = [
     ("keep", t_("role_mode.keep", "Keep as credited")),
     ("remove", t_("role_mode.remove", "Remove if present")),
     ("add", t_("role_mode.add", "Add if missing")),
 ]
 
-_WRITE_POLICIES = [
+WRITE_POLICIES = [
     ("replace", t_("policy.replace", "Replace existing values")),
     ("append", t_("policy.append", "Append generated values")),
     ("merge", t_("policy.merge", "Merge without duplicates")),
@@ -294,18 +294,18 @@ _WRITE_POLICIES = [
 ]
 
 # classical detection rule cells and signal column labels
-_RULE_CELL_MODES = [
+RULE_CELL_MODES = [
     ("", t_("classical.cell.ignore", "—")),
     ("require", t_("classical.cell.require", "required")),
     ("exclude", t_("classical.cell.exclude", "must not hold")),
 ]
 
-_CLASSICAL_SCOPES = [
+CLASSICAL_SCOPES = [
     ("track", t_("scope.track", "Each track on its own")),
     ("release", t_("scope.release", "The release as a whole")),
 ]
 
-_CLASSICAL_SIGNAL_LABELS = {
+CLASSICAL_SIGNAL_LABELS = {
     "composer": t_("classical.col.composer", "Work has composer"),
     "conductor_orchestra": t_(
         "classical.col.conductor_orchestra", "Conductor/orchestra"
@@ -316,7 +316,7 @@ _CLASSICAL_SIGNAL_LABELS = {
     "tagged": t_("classical.col.tagged", "Already tagged"),
 }
 
-_DATE_MODES = [
+DATE_MODES = [
     ("end", t_("date_mode.end", "Last day of the sessions")),
     ("begin", t_("date_mode.begin", "First day of the sessions")),
     ("range", t_("date_mode.range", "Full range (e.g. 1983-09-20 - 1983-09-27)")),
@@ -355,7 +355,7 @@ _PORTABLE_TAGS = {
     "tag_recordingdate": "recordingdate",
 }
 
-_TAG_PRESETS = [
+TAG_PRESETS = [
     ("portable", t_("preset.portable", "Portable (default)"), _PORTABLE_TAGS),
     (
         "picard",
@@ -480,7 +480,7 @@ def _build_option_labels():
     (title_sort, title_split, location_sort) stay out by construction: no
     widget, nothing to title, nothing a profile could override."""
     labels = {}
-    for key, _note, has_sort, has_split, has_roles in _PEOPLE_UI:
+    for key, _note, has_sort, has_split, has_roles in PEOPLE_UI:
         rows = [
             ("enabled", t_("option.enabled", "Enabled")),
             ("write_policy", t_("ui.existing_tags", "Existing tags:")),
@@ -494,17 +494,17 @@ def _build_option_labels():
         for suffix, label in rows:
             labels[f"{key}_{suffix}"] = (key, label)
         if has_roles:
-            for role in _ROLES:
+            for role in ROLES:
                 labels[f"{key}_role_{role}"] = (key, _ROLE_TITLES[role])
     for option, section, label in _OPTION_ROWS:
         labels[option] = (section, label)
     return labels
 
 
-_OPTION_LABELS = _build_option_labels()
+OPTION_LABELS = _build_option_labels()
 
 
-def _plain(text):
+def plain(text):
     """QGroupBox reads a single '&' as a mnemonic, so section labels escape it
     as '&&'.  A plain title or a tree row must not."""
     return text.replace("&&", "&")
@@ -517,11 +517,11 @@ def _option_titles(api):
     already shows: 'Composer' + 'Write canonical to:' becomes
     'Composer: Write canonical to'."""
     titles = {}
-    for option, (section, label) in _OPTION_LABELS.items():
+    for option, (section, label) in OPTION_LABELS.items():
         titles[option] = api.tr(
             "option.title",
             "{section}: {setting}",
-            section=_plain(api.tr(_SECTION_LABELS[section])),
+            section=plain(api.tr(SECTION_LABELS[section])),
             setting=api.tr(label).rstrip(" :："),
         )
     return titles

@@ -7,17 +7,17 @@ scripting documentation and the metadata box."""
 from picard.tags import script_variable_tag_names
 
 from .i18n import t_
-from .mbdata import _MAX_DEPTH
+from .mbdata import MAX_DEPTH
 from .settings import (
-    _CLASSICAL_SIGNAL_LABELS,
-    _CLASSICAL_SIGNALS,
-    _OPTION_LABELS,
-    _SECTION_LABELS,
-    _plain,
+    CLASSICAL_SIGNAL_LABELS,
+    CLASSICAL_SIGNALS,
+    OPTION_LABELS,
+    SECTION_LABELS,
+    plain,
 )
-from .taglists import _parse_taglist
+from .taglists import parse_taglist
 
-# Levels announced to the script completer.  Every level up to _MAX_DEPTH is
+# Levels announced to the script completer.  Every level up to MAX_DEPTH is
 # exported, but hierarchies deeper than a handful are rare and listing all of
 # them would bury both the completer and the scripting documentation under
 # near-identical entries.  The ones listed say so in their documentation.
@@ -206,10 +206,10 @@ def _tag_variables(setting):
     system = {_bare_name(name) for name in script_variable_tag_names()}
     found = {}
     taken = set()
-    for option in _OPTION_LABELS:
+    for option in OPTION_LABELS:
         if not _is_tag_target(option):
             continue
-        for tag in _parse_taglist(setting[option]):
+        for tag in parse_taglist(setting[option]):
             name = "_" + tag[1:] if tag.startswith("~") else tag
             bare = _bare_name(name)
             family = bare.split(":", 1)[0]
@@ -245,7 +245,7 @@ def _tag_title(api, tag, section):
 
     A tag without a readable name keeps its own ('myorch / Orchestra'); one
     whose name already says what the section does is shown once."""
-    section_title = _plain(api.tr(_SECTION_LABELS[section]))
+    section_title = plain(api.tr(SECTION_LABELS[section]))
     tag_title = api.tr(_TAG_TITLES[tag]) if tag in _TAG_TITLES else tag
     if tag_title.casefold() == section_title.casefold():
         return tag_title
@@ -259,7 +259,7 @@ def _tag_title(api, tag, section):
 _TAGS_NOT_FROM_MB = frozenset({"tag_classical"})
 
 
-def _register_script_variables(api):
+def register_script_variables(api):
     """Announce the variables the plugin writes to the script completer and
     the scripting documentation.
 
@@ -277,14 +277,14 @@ def _register_script_variables(api):
             "Only set while classical detection is enabled.",
         ),
     )
-    for signal in _CLASSICAL_SIGNALS:
+    for signal in CLASSICAL_SIGNALS:
         api.register_script_variable(
             "_sc_sig_" + signal,
             api.tr(
                 "var.signal",
                 "Classical-detection signal “{label}”: 1 when it holds, "
                 "0 when it does not.",
-                label=api.tr(_CLASSICAL_SIGNAL_LABELS[signal]),
+                label=api.tr(CLASSICAL_SIGNAL_LABELS[signal]),
             ),
             is_from_mb=True,
         )
@@ -324,13 +324,13 @@ def _register_script_variables(api):
                 "%_sc_depth% gives the number of levels a track has, at "
                 "most {max}.",
                 n=level,
-                max=_MAX_DEPTH,
+                max=MAX_DEPTH,
             ),
             is_from_mb=True,
         )
     setting = api.plugin_config
     for tag, option in _tag_variables(setting).items():
-        section, _label = _OPTION_LABELS[option]
+        section, _label = OPTION_LABELS[option]
         if option in _TAG_VAR_DESCRIPTIONS:
             documentation = api.tr(_TAG_VAR_DESCRIPTIONS[option])
         else:
@@ -341,7 +341,7 @@ def _register_script_variables(api):
                 "Tag Simple Classical is configured to write the “{section}” "
                 "section to. The tag name can be changed in Options > Plugins > "
                 "Simple Classical.",
-                section=_plain(api.tr(_SECTION_LABELS[section])),
+                section=plain(api.tr(SECTION_LABELS[section])),
             )
         try:
             api.register_script_variable(

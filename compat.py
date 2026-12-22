@@ -1,7 +1,7 @@
 """Workarounds for older Picard 3 releases; each says when it can go."""
 
 
-def _complete_album_task(api, album, task_id):
+def complete_album_task(api, album, task_id):
     """complete_album_task, making sure the album still finishes loading.
 
     This plugin's blocking tasks are created while the album is being
