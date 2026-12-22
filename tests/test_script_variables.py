@@ -85,8 +85,8 @@ def test_album_task_fallback(plugin):
             pass
 
     old, new = OldAlbum(), NewAlbum()
-    plugin._complete_album_task(Api(), old, "work_1")
-    plugin._complete_album_task(Api(), new, "work_1")
+    plugin.compat._complete_album_task(Api(), old, "work_1")
+    plugin.compat._complete_album_task(Api(), new, "work_1")
     assert old.finalized == 1
     # Picard finalizes itself; doing it here too would run it twice
     assert new.finalized == 0

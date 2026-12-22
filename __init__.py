@@ -18,6 +18,7 @@ from picard.plugin3.api import OptionsPage, PageOptionConfigs, PluginApi
 from picard.tags import script_variable_tag_names
 from PyQt6 import QtCore, QtWidgets
 
+from .compat import _complete_album_task
 from .i18n import t_
 
 # ---------------------------------------------------------------------------
@@ -720,25 +721,6 @@ _MAX_DEPTH = 32
 # them would bury both the completer and the scripting documentation under
 # near-identical entries.  The ones listed say so in their documentation.
 _SCRIPT_VAR_LEVELS = 6
-
-
-def _complete_album_task(api, album, task_id):
-    """complete_album_task, making sure the album still finishes loading.
-
-    This plugin's blocking tasks are created while the album is being
-    finalized, so completing the last one has to re-attempt finalization or
-    the album stays 'loading'.  Where Album.try_finalize_loading exists,
-    complete_album_task does that itself and finalizing here too would run
-    it twice.
-
-    Compatibility shim for Picard < 3.0.3 (PICARD-3513); drop it together
-    with support for those versions.
-    """
-    api.complete_album_task(album, task_id)
-    if hasattr(album, "try_finalize_loading"):
-        return
-    if not getattr(album, "loaded", True) and not album.has_critical_tasks():
-        album._finalize_loading(error=False)
 
 
 def _fetch_work(api, album, work_id, callback):
