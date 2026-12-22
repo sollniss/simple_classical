@@ -5,12 +5,12 @@ def test_reregistering_replaces_entries(plugin, api, make_api, registered):
     other = make_api(plugin_id="other")
     other.register_script_variable("other_var", "From another plugin")
 
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
     assert "ensemble" in registered()
 
     api.plugin_config["orchestra_canonical"] = "orch_renamed"
-    plugin._register_script_variables(api)
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
 
     names = registered()
     assert "ensemble" not in names
@@ -20,7 +20,7 @@ def test_reregistering_replaces_entries(plugin, api, make_api, registered):
 
 
 def test_picard_names_are_not_announced(plugin, api, registered):
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
     names = registered()
     # Picard's hidden %_artists_sort% and its performer:<role> family
     assert "artists_sort" not in names
@@ -31,7 +31,7 @@ def test_picard_names_are_not_announced(plugin, api, registered):
 
 def test_variable_notes(plugin, api, registered):
     api.plugin_config["tag_classical"] = "classical_verdict"
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
     names = registered()
     assert names["ensemble"].is_multi_value
     assert names["ensemble"].is_from_mb
@@ -45,7 +45,7 @@ def test_tag_titles(plugin, make_api):
     api = make_api(locale="en")
     api.plugin_config["conductor_canonical"] = "conductor; myconductor"
     api.plugin_config["tag_work_year"] = "_hidden_year"
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
     assert display_tag_name("ensemble") == "Ensemble / Orchestra"
     assert display_tag_name("myconductor") == "myconductor / Conductor"
     assert display_tag_name("conductorsort") == "Conductor Sort Order / Conductor"
@@ -57,7 +57,7 @@ def test_tag_titles(plugin, make_api):
 
 def test_tag_titles_translated(plugin, make_api):
     api = make_api(locale="de")
-    plugin._register_script_variables(api)
+    plugin.variables._register_script_variables(api)
     assert display_tag_name("ensemble") == "Ensemble / Orchester"
     assert display_tag_name("location") == "Aufnahmeort"
 
