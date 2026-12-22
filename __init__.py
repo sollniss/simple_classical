@@ -3201,17 +3201,29 @@ def _tag_variables(setting):
     documentation entry for it and log a duplicate warning.  This plugin's own
     entries must be cleared before this is called, or every name it announced
     before would count as taken.  A target naming a hidden variable is
-    announced the way a script spells it, with '_' rather than '~'."""
-    system = set(script_variable_tag_names())
+    announced the way a script spells it, with '_' rather than '~'.
+
+    Picard tells variables apart by the name without the hidden '_', so
+    that is what is compared: Picard's hidden %_artists_sort% already claims
+    the name the default artists sort target 'artists_sort' would take."""
+    system = {_bare_name(name) for name in script_variable_tag_names()}
     found = {}
+    taken = set()
     for option in _OPTION_LABELS:
         if not _is_tag_target(option):
             continue
         for tag in _parse_taglist(setting[option]):
             name = "_" + tag[1:] if tag.startswith("~") else tag
-            if name not in system and name not in found:
+            bare = _bare_name(name)
+            if bare not in system and bare not in taken:
                 found[name] = option
+                taken.add(bare)
     return found
+
+
+def _bare_name(name):
+    """A variable name without the one leading '_' marking it hidden."""
+    return name.removeprefix("_")
 
 
 # Tag targets whose value need not come from MusicBrainz: the classical

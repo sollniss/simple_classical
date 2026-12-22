@@ -204,7 +204,9 @@ All of them are offered by the script editor's autocompletion and documented
 in its Variables list, along with every tag the plugin is configured to
 write that Picard does not already know as a variable of its own. With the
 default setting: `ensemble`, `location`, `part`, `work_year`,
-`conductorsort`, `recordingdate`, `artists_sort` and `performer:orchestra`.
+`conductorsort`, `recordingdate` and `performer:orchestra`. Picard's own
+names are left out, including names it only has as a hidden variable,
+like `artists_sort` (`%_artists_sort%`).
 The list follows the options: rename a tag and save, and it is announced
 under the new name straight away, no restart needed. Levels beyond `%_sc_l6%` exist
 but are left out of the completion list rather than filling it with 32
