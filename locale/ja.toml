@@ -191,6 +191,7 @@
 "var.tag.classical" = "リリースまたはトラックのクラシック判定結果。クラシックの場合／でない場合それぞれに設定された値で書き込まれる。"
 "tagtitle.conductorsort" = "指揮者（ソート名）"
 "tagtitle.ensemble" = "アンサンブル"
+"tagtitle.format" = "{tag} / {section}"
 "tagtitle.location" = "録音場所"
 "tagtitle.part" = "パート"
 "tagtitle.recordingdate" = "録音日"

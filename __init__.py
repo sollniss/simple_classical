@@ -3265,10 +3265,9 @@ def _bare_name(name):
     return name.removeprefix("_")
 
 
-# What Picard shows in place of the tag name (metadata box, "Tags from file
-# names"), for the tags the defaults and presets write that Picard does not
-# name itself.  Keyed by tag, not by section: the title describes the tag,
-# whichever section the user points at it.
+# Readable names for the tags the defaults and presets write that Picard does
+# not name itself.  Keyed by tag, not by section: the name describes the tag,
+# whichever section the user points at it.  See _tag_title.
 _TAG_TITLES = {
     "conductorsort": t_("tagtitle.conductorsort", "Conductor Sort Order"),
     "ensemble": t_("tagtitle.ensemble", "Ensemble"),
@@ -3277,6 +3276,22 @@ _TAG_TITLES = {
     "recordingdate": t_("tagtitle.recordingdate", "Recording Date"),
     "work_year": t_("tagtitle.work_year", "Composition Year"),
 }
+
+
+def _tag_title(api, tag, section):
+    """What Picard shows in place of a visible tag's name (metadata box, "Tags
+    from file names"): the tag and the section writing it, so that a tag the
+    plugin adds is told apart from Picard's own - 'Ensemble / Orchestra'.
+
+    A tag without a readable name keeps its own ('myorch / Orchestra'); one
+    whose name already says what the section does is shown once."""
+    section_title = _plain(api.tr(_SECTION_LABELS[section]))
+    tag_title = api.tr(_TAG_TITLES[tag]) if tag in _TAG_TITLES else tag
+    if tag_title.casefold() == section_title.casefold():
+        return tag_title
+    return api.tr(
+        "tagtitle.format", "{tag} / {section}", tag=tag_title, section=section_title
+    )
 
 
 # Tag targets whose value need not come from MusicBrainz: the classical
@@ -3355,12 +3370,12 @@ def _register_script_variables(api):
         )
     setting = api.plugin_config
     for tag, option in _tag_variables(setting).items():
+        section, _label = _OPTION_LABELS[option]
         if option in _TAG_VAR_DESCRIPTIONS:
             documentation = api.tr(_TAG_VAR_DESCRIPTIONS[option])
         else:
             # A tag target without a description of its own: say which
             # section it belongs to rather than nothing at all.
-            section, _label = _OPTION_LABELS[option]
             documentation = api.tr(
                 "var.tag",
                 "Tag Simple Classical is configured to write the “{section}” "
@@ -3372,7 +3387,8 @@ def _register_script_variables(api):
             api.register_script_variable(
                 tag,
                 documentation,
-                title=api.tr(_TAG_TITLES[tag]) if tag in _TAG_TITLES else None,
+                # Hidden variables are never shown by name, so need no title.
+                title=None if tag.startswith("_") else _tag_title(api, tag, section),
                 # Picard lists both in the variable's "Notes" line.
                 is_multi_value=_is_multi_value(setting, option),
                 is_from_mb=option not in _TAGS_NOT_FROM_MB,

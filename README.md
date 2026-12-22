@@ -207,6 +207,9 @@ default setting: `ensemble`, `location`, `part`, `work_year`,
 `conductorsort` and `recordingdate`. Picard's own names are left out,
 including families like `performer:orchestra` and names it only has as a
 hidden variable, like `artists_sort` (`%_artists_sort%`).
+In Picard's metadata box these tags are shown with the section writing
+them, e.g. "Ensemble / Orchestra" or "myconductor / Conductor", so they are
+told apart from Picard's standard tags; hovering one shows its description.
 The list follows the options: rename a tag and save, and it is announced
 under the new name straight away, no restart needed. Levels beyond `%_sc_l6%` exist
 but are left out of the completion list rather than filling it with 32

@@ -104,6 +104,7 @@
 "section.workyear.label" = "Composition year"
 "tagtitle.conductorsort" = "Conductor Sort Order"
 "tagtitle.ensemble" = "Ensemble"
+"tagtitle.format" = "{tag} / {section}"
 "tagtitle.location" = "Recording Location"
 "tagtitle.part" = "Part"
 "tagtitle.recordingdate" = "Recording Date"
