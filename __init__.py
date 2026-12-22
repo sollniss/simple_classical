@@ -3240,7 +3240,9 @@ def _tag_variables(setting):
 
     Picard tells variables apart by the name without the hidden '_', so
     that is what is compared: Picard's hidden %_artists_sort% already claims
-    the name the default artists sort target 'artists_sort' would take."""
+    the name the default artists sort target 'artists_sort' would take.  A
+    name with a description after a colon belongs to the family of the name
+    before it: 'performer:orchestra' is one of Picard's %performer:...%."""
     system = {_bare_name(name) for name in script_variable_tag_names()}
     found = {}
     taken = set()
@@ -3250,9 +3252,11 @@ def _tag_variables(setting):
         for tag in _parse_taglist(setting[option]):
             name = "_" + tag[1:] if tag.startswith("~") else tag
             bare = _bare_name(name)
-            if bare not in system and bare not in taken:
-                found[name] = option
-                taken.add(bare)
+            family = bare.split(":", 1)[0]
+            if bare in system or family in system or bare in taken:
+                continue
+            found[name] = option
+            taken.add(bare)
     return found
 
 
