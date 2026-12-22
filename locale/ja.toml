@@ -189,6 +189,12 @@
 "var.tag.work_year" = "作品が作曲された年または期間。作曲者リレーションシップの日付から取得し、設定された接尾辞が付く。"
 "var.tag.recordingdate" = "録音セッションの日付。設定された日付形式で出力する。"
 "var.tag.classical" = "リリースまたはトラックのクラシック判定結果。クラシックの場合／でない場合それぞれに設定された値で書き込まれる。"
+"tagtitle.conductorsort" = "指揮者（ソート名）"
+"tagtitle.ensemble" = "アンサンブル"
+"tagtitle.location" = "録音場所"
+"tagtitle.part" = "パート"
+"tagtitle.recordingdate" = "録音日"
+"tagtitle.work_year" = "作曲年"
 
 # Registry metadata; `picard-cli plugins translations sync` copies it into MANIFEST.toml.
 "manifest.name" = "Simple Classical"

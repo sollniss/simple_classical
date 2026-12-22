@@ -3265,6 +3265,20 @@ def _bare_name(name):
     return name.removeprefix("_")
 
 
+# What Picard shows in place of the tag name (metadata box, "Tags from file
+# names"), for the tags the defaults and presets write that Picard does not
+# name itself.  Keyed by tag, not by section: the title describes the tag,
+# whichever section the user points at it.
+_TAG_TITLES = {
+    "conductorsort": t_("tagtitle.conductorsort", "Conductor Sort Order"),
+    "ensemble": t_("tagtitle.ensemble", "Ensemble"),
+    "location": t_("tagtitle.location", "Recording Location"),
+    "part": t_("tagtitle.part", "Part"),
+    "recordingdate": t_("tagtitle.recordingdate", "Recording Date"),
+    "work_year": t_("tagtitle.work_year", "Composition Year"),
+}
+
+
 # Tag targets whose value need not come from MusicBrainz: the classical
 # verdict can be read back from an existing tag instead of being judged.
 _TAGS_NOT_FROM_MB = frozenset({"tag_classical"})
@@ -3358,6 +3372,7 @@ def _register_script_variables(api):
             api.register_script_variable(
                 tag,
                 documentation,
+                title=api.tr(_TAG_TITLES[tag]) if tag in _TAG_TITLES else None,
                 # Picard lists both in the variable's "Notes" line.
                 is_multi_value=_is_multi_value(setting, option),
                 is_from_mb=option not in _TAGS_NOT_FROM_MB,
