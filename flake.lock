@@ -33,10 +33,27 @@
         "type": "github"
       }
     },
+    "picard-dev": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797896047,
+        "narHash": "sha256-KmAZIko6EY7HJ7Cr49GJiQL8J5VEcoVnhZ0zw568bBE=",
+        "owner": "metabrainz",
+        "repo": "picard",
+        "rev": "14994a2ebdf1bffa7129f5935c4d511f38cff138",
+        "type": "github"
+      },
+      "original": {
+        "owner": "metabrainz",
+        "repo": "picard",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
         "picard": "picard",
+        "picard-dev": "picard-dev",
         "systems": "systems"
       }
     },

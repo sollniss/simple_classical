@@ -9,6 +9,14 @@
       url = "github:metabrainz/picard/release-3.0.6";
       flake = false;
     };
+
+    # Picard's development branch, only for tools newer than the release
+    # above: `picard-cli plugins translations` (Picard 3.1).  Update with
+    # `nix flake update picard-dev`.
+    picard-dev = {
+      url = "github:metabrainz/picard";
+      flake = false;
+    };
   };
 
   outputs =
@@ -16,6 +24,7 @@
       nixpkgs,
       systems,
       picard,
+      picard-dev,
       ...
     }:
     let
@@ -71,6 +80,35 @@
             ]
           );
 
+          # picard-cli from the development branch, ahead of the pinned
+          # Picard on the path.
+          picardDevCli = pkgs.writeText "picard-cli-dev.py" ''
+            import sys
+
+            sys.path.insert(0, "${picard-dev}")
+            sys.argv[0] = "picard-cli"
+            from picard.cli import main
+
+            sys.exit(main())
+          '';
+
+          # `translations extract .` / `translations sync .`, the same as
+          # `picard-cli plugins translations` in Picard 3.1.  picard-cli sets
+          # up a Picard configuration when it starts; a scratch one keeps the
+          # user's own untouched.
+          translations = pkgs.writeShellApplication {
+            name = "translations";
+            runtimeInputs = [ python ];
+            text = ''
+              scratch=$(mktemp -d)
+              trap 'rm -rf "$scratch"' EXIT
+              XDG_CONFIG_HOME="$scratch/config" \
+                XDG_DATA_HOME="$scratch/data" \
+                XDG_CACHE_HOME="$scratch/cache" \
+                python -I ${picardDevCli} plugins translations "$@"
+            '';
+          };
+
           check = pkgs.writeShellApplication {
             name = "check";
             runtimeInputs = [
@@ -93,6 +131,7 @@
               pkgs.pyright
               pkgs.ruff
               check
+              translations
             ];
           };
         }

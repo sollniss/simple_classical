@@ -455,11 +455,12 @@ English. MusicBrainz relationship and tag names (`recorded at`,
 
 The English text lives in the code, as `api.tr("key", "text")` calls and
 `t_("key", "text")` markers in the option tables. `locale/en.toml` is
-generated from it and should not be edited by hand. With Picard 3.1's
-`picard-cli` (or a Picard checkout run from source):
+generated from it and should not be edited by hand. The development shell
+(see below) has a `translations` command running Picard 3.1's
+`picard-cli plugins translations` from Picard's development branch:
 
-    picard-cli plugins translations extract .   # regenerate locale/en.toml
-    picard-cli plugins translations sync .      # add/remove keys in de, ja, …
+    translations extract .   # regenerate locale/en.toml
+    translations sync .      # add/remove keys in de, ja, …
 
 `sync` keeps existing translations and comments, adds new keys with an
 empty value (shown in English until translated) and drops keys the code no
