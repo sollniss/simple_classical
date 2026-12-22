@@ -4,8 +4,8 @@ from PyQt6 import QtWidgets
 
 @pytest.fixture
 def page(plugin, api, qapp):
-    plugin.SimpleClassicalOptionsPage.api = api
-    page = plugin.SimpleClassicalOptionsPage()
+    plugin.options_page.SimpleClassicalOptionsPage.api = api
+    page = plugin.options_page.SimpleClassicalOptionsPage()
     page.load()
     yield page
     page.deleteLater()
@@ -38,7 +38,10 @@ def test_every_string_is_translated(page, api, catalogs):
 
 
 def test_profile_highlighting_widgets_exist(plugin, page):
-    for option, config in plugin.SimpleClassicalOptionsPage.OPTIONS.items():
+    for (
+        option,
+        config,
+    ) in plugin.options_page.SimpleClassicalOptionsPage.OPTIONS.items():
         for name in config.get("widgets", []):
             widget = getattr(page, name)
             assert widget.objectName() == name, option
