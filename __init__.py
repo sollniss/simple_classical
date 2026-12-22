@@ -26,6 +26,16 @@ from PyQt6 import (
     QtWidgets,
 )
 
+
+def t_(key: str, text: str) -> str:
+    """Mark a string for `picard-cli plugins translations extract`.
+
+    Returns the key; api.tr(key) then finds the text in locale/en.toml, which
+    the extractor generates from these markers.  Same as picard.plugin3.api.t_
+    without a plural form, typed so that the result passes as a str."""
+    return key
+
+
 # ---------------------------------------------------------------------------
 # Options
 # ---------------------------------------------------------------------------
@@ -1762,124 +1772,166 @@ def _apply_recording_date_browsed(setting, metadata, recording_id, span, locatio
 # Options page
 # ---------------------------------------------------------------------------
 
+# Section headings; the options page puts them on its boxes and the profile
+# titles start with them.
+_SECTION_LABELS = {
+    "title": t_("section.title.label", "Title"),
+    "artist": t_("section.artist.label", "Artist"),
+    "albumartist": t_("section.albumartist.label", "Album artist"),
+    "artists": t_("section.artists.label", "Artists"),
+    "composer": t_("section.composer.label", "Composer"),
+    "conductor": t_("section.conductor.label", "Conductor"),
+    "orchestra": t_("section.orchestra.label", "Orchestra"),
+    "location": t_("section.location.label", "Recording location"),
+    "classical": t_("section.classical.label", "Classical detection"),
+    "recdate": t_("section.recdate.label", "Recording date"),
+    "work": t_("section.work.label", "Work && movement"),
+    "key": t_("section.key.label", "Key"),
+    "workyear": t_("section.workyear.label", "Composition year"),
+}
+
 _PEOPLE_UI = [
     (
         "title",
-        "Title",
-        "Canonical = the recording's title, credited = "
-        "the track title as printed on this release.",
+        t_(
+            "section.title.note",
+            "Canonical = the recording's title, credited = "
+            "the track title as printed on this release."
+        ),
         False,
         False,
         False,
     ),
     (
         "artist",
-        "Artist",
-        "The release credit, adjusted by the role rules "
-        "below (default: composers removed).",
+        t_(
+            "section.artist.note",
+            "The release credit, adjusted by the role rules "
+            "below (default: composers removed)."
+        ),
         True,
         True,
         True,
     ),
-    ("albumartist", "Album artist", None, True, True, True),
+    ("albumartist", None, True, True, True),
     (
         "artists",
-        "Artists",
-        "The full release credit, including the composer.",
+        t_(
+            "section.artists.note",
+            "The full release credit, including the composer."
+        ),
         True,
         True,
         False,
     ),
     (
         "composer",
-        "Composer",
-        "From the composer relationship of the "
-        "performed work, written to the standard composer/composersort tags. "
-        "Existing values are replaced by default; choose another policy to "
-        "preserve them.",
+        t_(
+            "section.composer.note",
+            "From the composer relationship of the "
+            "performed work, written to the standard composer/composersort tags. "
+            "Existing values are replaced by default; choose another policy to "
+            "preserve them."
+        ),
         True,
         True,
         False,
     ),
     (
         "conductor",
-        "Conductor",
-        "Written to the standard 'conductor' tag. "
-        "Existing values are replaced by default; choose another policy to "
-        "preserve them.",
+        t_(
+            "section.conductor.note",
+            "Written to the standard 'conductor' tag. "
+            "Existing values are replaced by default; choose another policy to "
+            "preserve them."
+        ),
         True,
         True,
         False,
     ),
     (
         "orchestra",
-        "Orchestra",
-        "From the 'performing orchestra' "
-        "relationship. 'ensemble' is the classical tag understood by players "
-        "like MPD, Roon or Squeezebox; 'performer:orchestra' is Picard's own "
-        "tag for this relationship.",
+        t_(
+            "section.orchestra.note",
+            "From the 'performing orchestra' "
+            "relationship. 'ensemble' is the classical tag understood by players "
+            "like MPD, Roon or Squeezebox; 'performer:orchestra' is Picard's own "
+            "tag for this relationship."
+        ),
         True,
         True,
         False,
     ),
     (
         "location",
-        "Recording location",
-        "From the recording's 'recorded at' "
-        "place relationship (e.g. the church whose organ was played). "
-        "'location' is understood e.g. by MPD. Needs one extra MusicBrainz "
-        "request per album.",
+        t_(
+            "section.location.note",
+            "From the recording's 'recorded at' "
+            "place relationship (e.g. the church whose organ was played). "
+            "'location' is understood e.g. by MPD. Needs one extra MusicBrainz "
+            "request per album."
+        ),
         False,
         True,
         False,
     ),
 ]
 
-# mode tables: (stored value, translation key, English default text)
+# mode tables: (stored value, label)
 _ROLE_MODES = [
-    ("keep", "role_mode.keep", "Keep as credited"),
-    ("remove", "role_mode.remove", "Remove if present"),
-    ("add", "role_mode.add", "Add if missing"),
+    ("keep", t_("role_mode.keep", "Keep as credited")),
+    ("remove", t_("role_mode.remove", "Remove if present")),
+    ("add", t_("role_mode.add", "Add if missing")),
 ]
 
 _WRITE_POLICIES = [
-    ("replace", "policy.replace", "Replace existing values"),
-    ("append", "policy.append", "Append generated values"),
-    ("merge", "policy.merge", "Merge without duplicates"),
-    ("if_empty", "policy.if_empty", "Write only if the tag is empty"),
+    ("replace", t_("policy.replace", "Replace existing values")),
+    ("append", t_("policy.append", "Append generated values")),
+    ("merge", t_("policy.merge", "Merge without duplicates")),
+    ("if_empty", t_("policy.if_empty", "Write only if the tag is empty")),
 ]
 
 # classical detection rule cells and signal column labels
 _RULE_CELL_MODES = [
-    ("", "classical.cell.ignore", "—"),
-    ("require", "classical.cell.require", "required"),
-    ("exclude", "classical.cell.exclude", "must not hold"),
+    ("", t_("classical.cell.ignore", "—")),
+    ("require", t_("classical.cell.require", "required")),
+    ("exclude", t_("classical.cell.exclude", "must not hold")),
 ]
 
 _CLASSICAL_SCOPES = [
-    ("track", "scope.track", "Each track on its own"),
-    ("release", "scope.release", "The release as a whole"),
+    ("track", t_("scope.track", "Each track on its own")),
+    ("release", t_("scope.release", "The release as a whole")),
 ]
 
 _CLASSICAL_SIGNAL_LABELS = {
-    "composer": "Work has composer",
-    "conductor_orchestra": "Conductor/orchestra",
-    "composer_in_credit": "Composer in credit",
-    "genre": "Classical genre",
-    "multi_movement": "Multi-movement work",
-    "tagged": "Already tagged",
+    "composer": t_("classical.col.composer", "Work has composer"),
+    "conductor_orchestra": t_("classical.col.conductor_orchestra", "Conductor/orchestra"),
+    "composer_in_credit": t_("classical.col.composer_in_credit", "Composer in credit"),
+    "genre": t_("classical.col.genre", "Classical genre"),
+    "multi_movement": t_("classical.col.multi_movement", "Multi-movement work"),
+    "tagged": t_("classical.col.tagged", "Already tagged"),
+}
+
+# Row labels of the preview.
+_FIELD_LABELS = {
+    "canonical": t_("field.canonical", "canonical"),
+    "credited": t_("field.credited", "credited"),
+    "sort": t_("field.sort", "sort"),
+    "movement": t_("field.movement", "movement"),
+    "grouping": t_("field.grouping", "grouping"),
+    "work": t_("field.work", "work"),
 }
 
 # sections with a "Write sort to" field; the preview shows no sort row for
 # the others (e.g. location - places have no sort names)
 _SORT_SECTIONS = {
-    key for key, _label, _note, has_sort, _split, _roles in _PEOPLE_UI if has_sort
+    key for key, _note, has_sort, _split, _roles in _PEOPLE_UI if has_sort
 }
 
 _DATE_MODES = [
-    ("end", "date_mode.end", "Last day of the sessions"),
-    ("begin", "date_mode.begin", "First day of the sessions"),
-    ("range", "date_mode.range", "Full range (e.g. 1983-09-20 - 1983-09-27)"),
+    ("end", t_("date_mode.end", "Last day of the sessions")),
+    ("begin", t_("date_mode.begin", "First day of the sessions")),
+    ("range", t_("date_mode.range", "Full range (e.g. 1983-09-20 - 1983-09-27)")),
 ]
 
 _PORTABLE_TAGS = {
@@ -1916,10 +1968,10 @@ _PORTABLE_TAGS = {
 }
 
 _TAG_PRESETS = [
-    ("portable", "Portable (default)", _PORTABLE_TAGS),
+    ("portable", t_("preset.portable", "Portable (default)"), _PORTABLE_TAGS),
     (
         "picard",
-        "Picard-native",
+        t_("preset.picard", "Picard-native"),
         dict(
             _PORTABLE_TAGS,
             orchestra_canonical="performer:orchestra",
@@ -1928,7 +1980,7 @@ _TAG_PRESETS = [
     ),
     (
         "roon",
-        "Roon",
+        t_("preset.roon", "Roon"),
         dict(
             _PORTABLE_TAGS,
             orchestra_canonical="ensemble",
@@ -1939,12 +1991,13 @@ _TAG_PRESETS = [
     ),
     (
         "mpd",
-        "MPD",
+        t_("preset.mpd", "MPD"),
         dict(_PORTABLE_TAGS, orchestra_canonical="ensemble", tag_movement="movement"),
     ),
 ]
 
-_TEMPLATE_HELP = (
+_TEMPLATE_HELP = t_(
+    "work.template_help",
     "Templates: %L1% = performed work (deepest level), %L2%… = its "
     "parents, %top% = topmost work. Ranges join several levels: "
     "%top..L1{:: }% renders them in the written order, glued with the "
@@ -1964,125 +2017,120 @@ _TEMPLATE_HELP = (
 # that edits it.  Both are derived from the labels the options page already
 # puts on screen, so a title costs no string of its own.
 
-# Section heading per option group.  The people sections reuse the labels the
-# page builds from _PEOPLE_UI; the rest name theirs here.
-_SECTION_LABELS = {
-    key: ("section.%s.label" % key, label)
-    for key, label, _note, _sort, _split, _roles in _PEOPLE_UI
-}
-_SECTION_LABELS.update(
-    {
-        "classical": ("section.classical.label", "Classical detection"),
-        "recdate": ("section.recdate.label", "Recording date"),
-        "work": ("section.work.label", "Work && movement"),
-        "key": ("section.key.label", "Key"),
-        "workyear": ("section.workyear.label", "Composition year"),
-    }
-)
 
 # The role combos share one label with the section they belong to ("Composer:"
 # labels both the Composer section and the composer role rule of the Artist
 # section), so the rules get a title of their own.
 _ROLE_TITLES = {
-    "composer": ("option.role.composer", "Composer role"),
-    "conductor": ("option.role.conductor", "Conductor role"),
-    "orchestra": ("option.role.orchestra", "Orchestra role"),
+    "composer": t_("option.role.composer", "Composer role"),
+    "conductor": t_("option.role.conductor", "Conductor role"),
+    "orchestra": t_("option.role.orchestra", "Orchestra role"),
 }
 
-# Options outside the people sections: (option, section, key, English text).
+# The label in front of each role combo of a people section.
+_ROLE_LABELS = {
+    "composer": t_("role.composer", "Composer:"),
+    "conductor": t_("role.conductor", "Conductor:"),
+    "orchestra": t_("role.orchestra", "Orchestra:"),
+}
+
+# Options outside the people sections: (option, section, label).
 # Almost all of them reuse the key the page already puts in front of the
 # widget; only the rows the dialog labels with something other than a caption
 # (the section check box, the two tables, a check box legend) name a new one.
 _OPTION_ROWS = [
-    ("location_area_fallback", "location", "option.location_fallback", "Area fallback"),
-    ("classical_enabled", "classical", "option.enabled", "Enabled"),
-    ("classical_scope", "classical", "classical.scope", "Judge:"),
-    ("classical_rules", "classical", "option.classical_rules", "Detection rules"),
-    ("classical_genres", "classical", "classical.genres", "Genre keywords:"),
-    ("classical_detect_tag", "classical", "classical.detect_tag", "Detect from tag:"),
+    (
+        "location_area_fallback",
+        "location",
+        t_("option.location_fallback", "Area fallback"),
+    ),
+    ("classical_enabled", "classical", t_("option.enabled", "Enabled")),
+    ("classical_scope", "classical", t_("classical.scope", "Judge:")),
+    ("classical_rules", "classical", t_("option.classical_rules", "Detection rules")),
+    ("classical_genres", "classical", t_("classical.genres", "Genre keywords:")),
+    (
+        "classical_detect_tag",
+        "classical",
+        t_("classical.detect_tag", "Detect from tag:"),
+    ),
     (
         "classical_detect_value",
         "classical",
-        "classical.detect_value",
-        "Detect tag value:",
+        t_("classical.detect_value", "Detect tag value:"),
     ),
-    ("tag_classical", "classical", "classical.write_tag", "Write verdict to:"),
-    ("classical_value", "classical", "classical.value", "Value when classical:"),
+    ("tag_classical", "classical", t_("classical.write_tag", "Write verdict to:")),
+    ("classical_value", "classical", t_("classical.value", "Value when classical:")),
     (
         "classical_negative_value",
         "classical",
-        "classical.negative_value",
-        "Value when not classical:",
+        t_("classical.negative_value", "Value when not classical:"),
     ),
-    ("recdate_enabled", "recdate", "option.enabled", "Enabled"),
-    ("recdate_write_policy", "recdate", "ui.existing_tags", "Existing tags:"),
-    ("tag_recordingdate", "recdate", "ui.write_to", "Write to:"),
-    ("recording_date_mode", "recdate", "ui.date_style", "Date style:"),
-    ("work_enabled", "work", "option.enabled", "Enabled"),
-    ("work_write_policy", "work", "ui.existing_tags", "Existing tags:"),
-    ("tpl_movement", "work", "work.movement_value", "Movement value:"),
-    ("tag_movement", "work", "work.write_movement", "Write movement to:"),
-    ("tpl_grouping", "work", "work.grouping_value", "Grouping value:"),
-    ("tag_grouping", "work", "work.write_grouping", "Write grouping to:"),
-    ("tpl_work", "work", "work.work_value", "Work value:"),
-    ("tag_work", "work", "work.write_work", "Write work to:"),
-    ("part_suffix", "work", "work.part_suffix", "Partial performance suffix:"),
+    ("recdate_enabled", "recdate", t_("option.enabled", "Enabled")),
+    ("recdate_write_policy", "recdate", t_("ui.existing_tags", "Existing tags:")),
+    ("tag_recordingdate", "recdate", t_("ui.write_to", "Write to:")),
+    ("recording_date_mode", "recdate", t_("ui.date_style", "Date style:")),
+    ("work_enabled", "work", t_("option.enabled", "Enabled")),
+    ("work_write_policy", "work", t_("ui.existing_tags", "Existing tags:")),
+    ("tpl_movement", "work", t_("work.movement_value", "Movement value:")),
+    ("tag_movement", "work", t_("work.write_movement", "Write movement to:")),
+    ("tpl_grouping", "work", t_("work.grouping_value", "Grouping value:")),
+    ("tag_grouping", "work", t_("work.write_grouping", "Write grouping to:")),
+    ("tpl_work", "work", t_("work.work_value", "Work value:")),
+    ("tag_work", "work", t_("work.write_work", "Write work to:")),
+    ("part_suffix", "work", t_("work.part_suffix", "Partial performance suffix:")),
     (
         "tag_movementnumber",
         "work",
-        "work.write_movementnumber",
-        "Write movement number to:",
+        t_("work.write_movementnumber", "Write movement number to:"),
     ),
     (
         "tag_movementtotal",
         "work",
-        "work.write_movementtotal",
-        "Write movement total to:",
+        t_("work.write_movementtotal", "Write movement total to:"),
     ),
     (
         "tag_showmovement",
         "work",
-        "work.write_showmovement",
-        "Write show movement to:",
+        t_("work.write_showmovement", "Write show movement to:"),
     ),
-    ("depth_overrides", "work", "option.depth_overrides", "Depth overrides"),
-    ("key_enabled", "key", "option.enabled", "Enabled"),
-    ("key_write_policy", "key", "ui.existing_tags", "Existing tags:"),
-    ("tag_key", "key", "ui.write_to", "Write to:"),
-    ("workyear_enabled", "workyear", "option.enabled", "Enabled"),
-    ("workyear_write_policy", "workyear", "ui.existing_tags", "Existing tags:"),
-    ("tag_work_year", "workyear", "ui.write_to", "Write to:"),
-    ("composed_suffix", "workyear", "ui.suffix", "Suffix:"),
+    ("depth_overrides", "work", t_("option.depth_overrides", "Depth overrides")),
+    ("key_enabled", "key", t_("option.enabled", "Enabled")),
+    ("key_write_policy", "key", t_("ui.existing_tags", "Existing tags:")),
+    ("tag_key", "key", t_("ui.write_to", "Write to:")),
+    ("workyear_enabled", "workyear", t_("option.enabled", "Enabled")),
+    ("workyear_write_policy", "workyear", t_("ui.existing_tags", "Existing tags:")),
+    ("tag_work_year", "workyear", t_("ui.write_to", "Write to:")),
+    ("composed_suffix", "workyear", t_("ui.suffix", "Suffix:")),
 ]
 
 
 def _build_option_labels():
-    """Option name -> (section, translation key, English text), for every
-    option the dialog actually shows.
+    """Option name -> (section, label), for every option the dialog actually
+    shows.
 
     The has_sort/has_split flags that decide whether _add_people_box builds a
     widget decide the same thing here, so the three options without one
     (title_sort, title_split, location_sort) stay out by construction: no
     widget, nothing to title, nothing a profile could override."""
     labels = {}
-    for key, _label, _note, has_sort, has_split, has_roles in _PEOPLE_UI:
+    for key, _note, has_sort, has_split, has_roles in _PEOPLE_UI:
         rows = [
-            ("enabled", "option.enabled", "Enabled"),
-            ("write_policy", "ui.existing_tags", "Existing tags:"),
-            ("canonical", "ui.write_canonical", "Write canonical to:"),
-            ("credited", "ui.write_credited", "Write credited to:"),
+            ("enabled", t_("option.enabled", "Enabled")),
+            ("write_policy", t_("ui.existing_tags", "Existing tags:")),
+            ("canonical", t_("ui.write_canonical", "Write canonical to:")),
+            ("credited", t_("ui.write_credited", "Write credited to:")),
         ]
         if has_sort:
-            rows.append(("sort", "ui.write_sort", "Write sort to:"))
+            rows.append(("sort", t_("ui.write_sort", "Write sort to:")))
         if has_split:
-            rows.append(("split", "ui.split", "Split into multiple values"))
-        for suffix, tr_key, text in rows:
-            labels["%s_%s" % (key, suffix)] = (key, tr_key, text)
+            rows.append(("split", t_("ui.split", "Split into multiple values")))
+        for suffix, label in rows:
+            labels["%s_%s" % (key, suffix)] = (key, label)
         if has_roles:
             for role in _ROLES:
-                labels["%s_role_%s" % (key, role)] = (key,) + _ROLE_TITLES[role]
-    for option, section, tr_key, text in _OPTION_ROWS:
-        labels[option] = (section, tr_key, text)
+                labels["%s_role_%s" % (key, role)] = (key, _ROLE_TITLES[role])
+    for option, section, label in _OPTION_ROWS:
+        labels[option] = (section, label)
     return labels
 
 
@@ -2102,10 +2150,9 @@ def _option_titles(api):
     already shows: 'Composer' + 'Write canonical to:' becomes
     'Composer: Write canonical to'."""
     titles = {}
-    for option, (section, tr_key, text) in _OPTION_LABELS.items():
-        heading_key, heading_text = _SECTION_LABELS[section]
-        heading = _plain(api.tr(heading_key, heading_text))
-        titles[option] = "%s: %s" % (heading, api.tr(tr_key, text).rstrip(" :："))
+    for option, (section, label) in _OPTION_LABELS.items():
+        heading = _plain(api.tr(_SECTION_LABELS[section]))
+        titles[option] = "%s: %s" % (heading, api.tr(label).rstrip(" :："))
     return titles
 
 
@@ -2175,8 +2222,8 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._add_preset_box()
         self._add_preview_box()
         self._add_classical_box()
-        for key, label, note, has_sort, has_split, has_roles in _PEOPLE_UI:
-            self._add_people_box(key, label, note, has_sort, has_split, has_roles)
+        for key, note, has_sort, has_split, has_roles in _PEOPLE_UI:
+            self._add_people_box(key, note, has_sort, has_split, has_roles)
         # everything read straight off the release/recording first (people,
         # location above, date here), then the work-derived sections
         # (hierarchy, key, composition year share the work lookups)
@@ -2184,16 +2231,16 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._add_work_box()
         self._add_simple_box(
             "key_enabled",
-            self._tr("section.key.label", "Key"),
-            [(self._tr("ui.write_to", "Write to:"), "tag_key")],
+            self.api.tr(_SECTION_LABELS["key"]),
+            [(self.api.tr("ui.write_to", "Write to:"), "tag_key")],
             "key",
         )
         self._add_simple_box(
             "workyear_enabled",
-            self._tr("section.workyear.label", "Composition year"),
+            self.api.tr(_SECTION_LABELS["workyear"]),
             [
-                (self._tr("ui.write_to", "Write to:"), "tag_work_year"),
-                (self._tr("ui.suffix", "Suffix:"), "composed_suffix"),
+                (self.api.tr("ui.write_to", "Write to:"), "tag_work_year"),
+                (self.api.tr("ui.suffix", "Suffix:"), "composed_suffix"),
             ],
             "work_year",
         )
@@ -2224,18 +2271,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     # -- section builders ------------------------------------------------
 
-    def _tr(self, key, text):
-        """Translate a UI string through the plugin's locale/ catalogs."""
-        return self.api.tr(key, text)
-
     def _add_preset_box(self):
-        box = QtWidgets.QGroupBox(self._tr("preset.box", "Tagging preset"))
+        box = QtWidgets.QGroupBox(self.api.tr("preset.box", "Tagging preset"))
         self._layout.addWidget(box)
         form = QtWidgets.QFormLayout(box)
         self._preset_combo = QtWidgets.QComboBox()
         for key, label, _values in _TAG_PRESETS:
-            self._preset_combo.addItem(self._tr("preset.%s" % key, label), key)
-        apply_button = QtWidgets.QPushButton(self._tr("preset.apply", "Apply preset"))
+            self._preset_combo.addItem(self.api.tr(label), key)
+        apply_button = QtWidgets.QPushButton(self.api.tr("preset.apply", "Apply preset"))
         apply_button.clicked.connect(self._apply_preset)
         row = QtWidgets.QHBoxLayout()
         row.addWidget(self._preset_combo)
@@ -2243,7 +2286,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         form.addRow(row)
         self._note_row(
             form,
-            self._tr(
+            self.api.tr(
                 "preset.note",
                 "Presets change output tag fields only. Enabled sections, "
                 "templates and existing-tag policies remain unchanged, and every "
@@ -2263,25 +2306,25 @@ class SimpleClassicalOptionsPage(OptionsPage):
             break
 
     def _add_preview_box(self):
-        box = QtWidgets.QGroupBox(self._tr("preview.box", "Preview"))
+        box = QtWidgets.QGroupBox(self.api.tr("preview.box", "Preview"))
         self._layout.addWidget(box)
         form = QtWidgets.QFormLayout(box)
         row = QtWidgets.QHBoxLayout()
         self._preview_input = QtWidgets.QLineEdit()
         self._preview_input.setPlaceholderText(
-            self._tr("preview.placeholder", "MusicBrainz release URL or MBID")
+            self.api.tr("preview.placeholder", "MusicBrainz release URL or MBID")
         )
         self._preview_input.returnPressed.connect(self._load_preview)
-        load_button = QtWidgets.QPushButton(self._tr("preview.load", "Load"))
+        load_button = QtWidgets.QPushButton(self.api.tr("preview.load", "Load"))
         load_button.clicked.connect(self._load_preview)
         row.addWidget(self._preview_input)
         row.addWidget(load_button)
         form.addRow(row)
         self._preview_tracks = QtWidgets.QComboBox()
         self._preview_tracks.currentIndexChanged.connect(self._schedule_preview_refresh)
-        form.addRow(self._tr("preview.track", "Track:"), self._preview_tracks)
+        form.addRow(self.api.tr("preview.track", "Track:"), self._preview_tracks)
         self._preview_status = QtWidgets.QLabel(
-            self._tr(
+            self.api.tr(
                 "preview.hint",
                 "Load a release to see, next to each section, the values it "
                 "produces with the current (unsaved) settings.",
@@ -2291,13 +2334,12 @@ class SimpleClassicalOptionsPage(OptionsPage):
         form.addRow(self._preview_status)
 
     def _add_classical_box(self):
-        tr = self._tr
         form = self._add_box(
-            "classical_enabled", tr("section.classical.label", "Classical detection")
+            "classical_enabled", self.api.tr(_SECTION_LABELS["classical"])
         )
         self._note_row(
             form,
-            tr(
+            self.api.tr(
                 "section.classical.note",
                 "Decides per release whether the plugin tags it at all: the "
                 "release counts as classical if any rule row matches, and a "
@@ -2312,38 +2354,36 @@ class SimpleClassicalOptionsPage(OptionsPage):
         )
         self._mode_row(
             form,
-            tr("classical.scope", "Judge:"),
+            self.api.tr("classical.scope", "Judge:"),
             "classical_scope",
             _CLASSICAL_SCOPES,
         )
         self._note_row(
             form,
-            tr(
+            self.api.tr(
                 "classical.scope_note",
                 "Per track, each track is judged on its own recording and "
                 "work, so a mixed box set tags only the classical part of "
                 "it. Two signals cannot be split that way: the genre is a "
                 "property of the release, and a file only counts towards "
-                "its own track if it carries MusicBrainz ids (which files "
-                "tagged by Picard before do) — one that does not counts for "
-                "the whole release, as it did before.",
+                "its own track if it carries MusicBrainz ids.",
             ),
         )
         self._text_row(
-            form, tr("classical.genres", "Genre keywords:"), "classical_genres"
+            form, self.api.tr("classical.genres", "Genre keywords:"), "classical_genres"
         )
         self._text_row(
-            form, tr("classical.detect_tag", "Detect from tag:"), "classical_detect_tag"
+            form, self.api.tr("classical.detect_tag", "Detect from tag:"), "classical_detect_tag"
         )
         self._text_row(
             form,
-            tr("classical.detect_value", "Detect tag value:"),
+            self.api.tr("classical.detect_value", "Detect tag value:"),
             "classical_detect_value",
         )
         self.rules_table = QtWidgets.QTableWidget(0, len(_CLASSICAL_SIGNALS))
         self.rules_table.setHorizontalHeaderLabels(
             [
-                tr("classical.col.%s" % signal, _CLASSICAL_SIGNAL_LABELS[signal])
+                self.api.tr(_CLASSICAL_SIGNAL_LABELS[signal])
                 for signal in _CLASSICAL_SIGNALS
             ]
         )
@@ -2355,9 +2395,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         horizontal_header.setStretchLastSection(True)
         form.addRow(self.rules_table)
         buttons = QtWidgets.QHBoxLayout()
-        add_button = QtWidgets.QPushButton(tr("classical.add_rule", "Add rule"))
+        add_button = QtWidgets.QPushButton(self.api.tr("classical.add_rule", "Add rule"))
         remove_button = QtWidgets.QPushButton(
-            tr("classical.remove_selected", "Remove selected")
+            self.api.tr("classical.remove_selected", "Remove selected")
         )
         add_button.clicked.connect(self._add_rule_row)
         remove_button.clicked.connect(self._remove_rule_row)
@@ -2367,7 +2407,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         form.addRow(buttons)
         self._note_row(
             form,
-            tr(
+            self.api.tr(
                 "classical.marker_note",
                 "Writing the verdict to a tag lets a later run pick it up "
                 "again through the 'already tagged' signal, together with "
@@ -2382,14 +2422,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
             ),
         )
         self._text_row(
-            form, tr("classical.write_tag", "Write verdict to:"), "tag_classical"
+            form, self.api.tr("classical.write_tag", "Write verdict to:"), "tag_classical"
         )
         self._text_row(
-            form, tr("classical.value", "Value when classical:"), "classical_value"
+            form, self.api.tr("classical.value", "Value when classical:"), "classical_value"
         )
         self._text_row(
             form,
-            tr("classical.negative_value", "Value when not classical:"),
+            self.api.tr("classical.negative_value", "Value when not classical:"),
             "classical_negative_value",
         )
         self._preview_row(form, "classical")
@@ -2400,8 +2440,8 @@ class SimpleClassicalOptionsPage(OptionsPage):
         values = values if isinstance(values, dict) else {}
         for column, signal in enumerate(_CLASSICAL_SIGNALS):
             combo = QtWidgets.QComboBox()
-            for value, tr_key, text in _RULE_CELL_MODES:
-                combo.addItem(self._tr(tr_key, text), value)
+            for value, label in _RULE_CELL_MODES:
+                combo.addItem(self.api.tr(label), value)
             combo.setCurrentIndex(max(combo.findData(values.get(signal) or ""), 0))
             combo.currentIndexChanged.connect(self._schedule_preview_refresh)
             self.rules_table.setCellWidget(row, column, combo)
@@ -2467,22 +2507,22 @@ class SimpleClassicalOptionsPage(OptionsPage):
         widget.setWordWrap(True)
         form.addRow(widget)
 
-    def _mode_row(self, form, label, option, modes):
+    def _mode_row(self, form, row_label, option, modes):
         combo = QtWidgets.QComboBox()
-        for value, tr_key, text in modes:
-            combo.addItem(self._tr(tr_key, text), value)
+        for value, label in modes:
+            combo.addItem(self.api.tr(label), value)
         self._modes[option] = combo
-        form.addRow(label, combo)
+        form.addRow(row_label, combo)
 
-    def _add_people_box(self, key, label, note, has_sort, has_split, has_roles):
+    def _add_people_box(self, key, note, has_sort, has_split, has_roles):
         form = self._add_box(
-            "%s_enabled" % key, self._tr("section.%s.label" % key, label)
+            "%s_enabled" % key, self.api.tr(_SECTION_LABELS[key])
         )
         if note:
-            self._note_row(form, self._tr("section.%s.note" % key, note))
+            self._note_row(form, self.api.tr(note))
         self._mode_row(
             form,
-            self._tr("ui.existing_tags", "Existing tags:"),
+            self.api.tr("ui.existing_tags", "Existing tags:"),
             "%s_write_policy" % key,
             _WRITE_POLICIES,
         )
@@ -2490,30 +2530,30 @@ class SimpleClassicalOptionsPage(OptionsPage):
             for role in _ROLES:
                 self._mode_row(
                     form,
-                    self._tr("role.%s" % role, role.capitalize() + ":"),
+                    self.api.tr(_ROLE_LABELS[role]),
                     "%s_role_%s" % (key, role),
                     _ROLE_MODES,
                 )
         self._text_row(
             form,
-            self._tr("ui.write_canonical", "Write canonical to:"),
+            self.api.tr("ui.write_canonical", "Write canonical to:"),
             "%s_canonical" % key,
         )
         self._text_row(
             form,
-            self._tr("ui.write_credited", "Write credited to:"),
+            self.api.tr("ui.write_credited", "Write credited to:"),
             "%s_credited" % key,
         )
         if has_sort:
             self._text_row(
-                form, self._tr("ui.write_sort", "Write sort to:"), "%s_sort" % key
+                form, self.api.tr("ui.write_sort", "Write sort to:"), "%s_sort" % key
             )
         if has_split:
             check = QtWidgets.QCheckBox(
-                self._tr("ui.split", "Split into multiple values")
+                self.api.tr("ui.split", "Split into multiple values")
             )
             check.setToolTip(
-                self._tr(
+                self.api.tr(
                     "ui.split_tooltip",
                     "Unchecked: one value joined with the credited join "
                     "phrases (e.g. “A & B”), or '; ' where none exist.",
@@ -2523,14 +2563,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
             form.addRow(check)
         if key == "location":
             check = QtWidgets.QCheckBox(
-                self._tr(
+                self.api.tr(
                     "ui.location_fallback",
                     "Fall back to the “recorded in” area if no “recorded at” "
                     "place is linked",
                 )
             )
             check.setToolTip(
-                self._tr(
+                self.api.tr(
                     "ui.location_fallback_tooltip",
                     "Areas are often just a city or country; leave unchecked "
                     "to write the tag only for an actual venue.",
@@ -2542,52 +2582,51 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _add_work_box(self):
         form = self._add_box(
-            "work_enabled", self._tr("section.work.label", "Work && movement")
+            "work_enabled", self.api.tr(_SECTION_LABELS["work"])
         )
-        self._note_row(form, self._tr("work.template_help", _TEMPLATE_HELP))
+        self._note_row(form, self.api.tr(_TEMPLATE_HELP))
         self._mode_row(
             form,
-            self._tr("ui.existing_tags", "Existing tags:"),
+            self.api.tr("ui.existing_tags", "Existing tags:"),
             "work_write_policy",
             _WRITE_POLICIES,
         )
-        tr = self._tr
         self._text_row(
-            form, tr("work.movement_value", "Movement value:"), "tpl_movement"
+            form, self.api.tr("work.movement_value", "Movement value:"), "tpl_movement"
         )
         self._text_row(
-            form, tr("work.write_movement", "Write movement to:"), "tag_movement"
+            form, self.api.tr("work.write_movement", "Write movement to:"), "tag_movement"
         )
         self._text_row(
-            form, tr("work.grouping_value", "Grouping value:"), "tpl_grouping"
+            form, self.api.tr("work.grouping_value", "Grouping value:"), "tpl_grouping"
         )
         self._text_row(
-            form, tr("work.write_grouping", "Write grouping to:"), "tag_grouping"
+            form, self.api.tr("work.write_grouping", "Write grouping to:"), "tag_grouping"
         )
-        self._text_row(form, tr("work.work_value", "Work value:"), "tpl_work")
-        self._text_row(form, tr("work.write_work", "Write work to:"), "tag_work")
+        self._text_row(form, self.api.tr("work.work_value", "Work value:"), "tpl_work")
+        self._text_row(form, self.api.tr("work.write_work", "Write work to:"), "tag_work")
         self._text_row(
-            form, tr("work.part_suffix", "Partial performance suffix:"), "part_suffix"
+            form, self.api.tr("work.part_suffix", "Partial performance suffix:"), "part_suffix"
         )
         self._text_row(
             form,
-            tr("work.write_movementnumber", "Write movement number to:"),
+            self.api.tr("work.write_movementnumber", "Write movement number to:"),
             "tag_movementnumber",
         )
         self._text_row(
             form,
-            tr("work.write_movementtotal", "Write movement total to:"),
+            self.api.tr("work.write_movementtotal", "Write movement total to:"),
             "tag_movementtotal",
         )
         self._text_row(
             form,
-            tr("work.write_showmovement", "Write show movement to:"),
+            self.api.tr("work.write_showmovement", "Write show movement to:"),
             "tag_showmovement",
         )
 
         self._note_row(
             form,
-            tr(
+            self.api.tr(
                 "work.overrides_note",
                 "Depth-specific overrides (empty cell = use the general value above):",
             ),
@@ -2595,10 +2634,10 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self.overrides_table = QtWidgets.QTableWidget(0, 4)
         self.overrides_table.setHorizontalHeaderLabels(
             [
-                tr("work.col_depth", "Depth"),
-                tr("work.col_movement", "Movement"),
-                tr("work.col_grouping", "Grouping"),
-                tr("work.col_work", "Work"),
+                self.api.tr("work.col_depth", "Depth"),
+                self.api.tr("work.col_movement", "Movement"),
+                self.api.tr("work.col_grouping", "Grouping"),
+                self.api.tr("work.col_work", "Work"),
             ]
         )
         horizontal_header = self.overrides_table.horizontalHeader()
@@ -2606,9 +2645,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         horizontal_header.setStretchLastSection(True)
         form.addRow(self.overrides_table)
         buttons = QtWidgets.QHBoxLayout()
-        add_button = QtWidgets.QPushButton(tr("work.add_override", "Add override"))
+        add_button = QtWidgets.QPushButton(self.api.tr("work.add_override", "Add override"))
         remove_button = QtWidgets.QPushButton(
-            tr("work.remove_selected", "Remove selected")
+            self.api.tr("work.remove_selected", "Remove selected")
         )
         add_button.clicked.connect(self._add_override_row)
         remove_button.clicked.connect(self._remove_override_row)
@@ -2623,7 +2662,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         policy_option = enabled_option.removesuffix("_enabled") + "_write_policy"
         self._mode_row(
             form,
-            self._tr("ui.existing_tags", "Existing tags:"),
+            self.api.tr("ui.existing_tags", "Existing tags:"),
             policy_option,
             _WRITE_POLICIES,
         )
@@ -2634,11 +2673,11 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def _add_recdate_box(self):
         form = self._add_box(
-            "recdate_enabled", self._tr("section.recdate.label", "Recording date")
+            "recdate_enabled", self.api.tr(_SECTION_LABELS["recdate"])
         )
         self._note_row(
             form,
-            self._tr(
+            self.api.tr(
                 "section.recdate.note",
                 "From the performance relationship's dates or the “recorded "
                 "at”/“recorded in” relationship dates, whichever is more "
@@ -2650,14 +2689,14 @@ class SimpleClassicalOptionsPage(OptionsPage):
         )
         self._mode_row(
             form,
-            self._tr("ui.existing_tags", "Existing tags:"),
+            self.api.tr("ui.existing_tags", "Existing tags:"),
             "recdate_write_policy",
             _WRITE_POLICIES,
         )
-        self._text_row(form, self._tr("ui.write_to", "Write to:"), "tag_recordingdate")
+        self._text_row(form, self.api.tr("ui.write_to", "Write to:"), "tag_recordingdate")
         self._mode_row(
             form,
-            self._tr("ui.date_style", "Date style:"),
+            self.api.tr("ui.date_style", "Date style:"),
             "recording_date_mode",
             _DATE_MODES,
         )
@@ -2670,7 +2709,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         match = _MBID_RE.search(text)
         if not match or ("musicbrainz.org" in text and "/release/" not in text):
             self._preview_status.setText(
-                self._tr(
+                self.api.tr(
                     "preview.invalid",
                     "Please paste a release link or MBID (other entities are "
                     "not supported).",
@@ -2684,7 +2723,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preview_tracks.blockSignals(True)
         self._preview_tracks.clear()
         self._preview_tracks.blockSignals(False)
-        self._preview_status.setText(self._tr("preview.loading", "Loading release…"))
+        self._preview_status.setText(self.api.tr("preview.loading", "Loading release…"))
         alive = self._alive
 
         def handler(document, reply, error):
@@ -2709,7 +2748,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._pending_loaded = None
         if error or not document:
             self._preview_status.setText(
-                self._tr("preview.failed", "Could not load the release.")
+                self.api.tr("preview.failed", "Could not load the release.")
             )
             return
         self._preview_release = document
@@ -2838,44 +2877,40 @@ class SimpleClassicalOptionsPage(OptionsPage):
         def fmt(value):
             return "; ".join(value) if isinstance(value, list) else value
 
-        tr = self._tr
-        nothing_found = tr("preview.nothing_found", "(nothing found)")
+        nothing_found = self.api.tr("preview.nothing_found", "(nothing found)")
 
         info = sections.get("classical")
         if info:
             if not info["judged"]:
-                verdict = tr(
+                verdict = self.api.tr(
                     "preview.classical_unjudged",
                     "No verdict — every rule needs a signal Picard is not "
                     "fetching, so nothing is gated",
                 )
             elif info["rule"] is not None:
-                verdict = tr("preview.classical_yes", "Classical — rule %d matched") % (
+                verdict = self.api.tr("preview.classical_yes", "Classical — rule %d matched") % (
                     info["rule"] + 1
                 )
             else:
-                verdict = tr("preview.classical_no", "Not classical — no rule matched")
-            yes = tr("preview.signal_yes", "yes")
-            no = tr("preview.signal_no", "no")
+                verdict = self.api.tr("preview.classical_no", "Not classical — no rule matched")
+            yes = self.api.tr("preview.signal_yes", "yes")
+            no = self.api.tr("preview.signal_no", "no")
             classical_rows = [("", verdict)]
             for signal in _CLASSICAL_SIGNALS:
                 value = yes if info["signals"][signal] else no
                 if signal in unavailable:
-                    value = tr(
+                    value = self.api.tr(
                         "preview.signal_unavailable",
                         "unknown (Picard is not fetching this data)",
                     )
                 elif signal == "tagged":
-                    value = tr(
+                    value = self.api.tr(
                         "preview.tagged_unavailable",
                         "not checked (the preview has no files)",
                     )
                 classical_rows.append(
                     (
-                        tr(
-                            "classical.col.%s" % signal,
-                            _CLASSICAL_SIGNAL_LABELS[signal],
-                        ),
+                        self.api.tr(_CLASSICAL_SIGNAL_LABELS[signal]),
                         value,
                     )
                 )
@@ -2900,7 +2935,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
                 rows = [("", nothing_found)]
             else:
                 rows = [
-                    (tr("field.%s" % field, field), fmt(data[field]))
+                    (self.api.tr(_FIELD_LABELS[field]), fmt(data[field]))
                     for field in fields
                     if fmt(data.get(field))
                 ]
@@ -2908,27 +2943,27 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
         values = sections.get("work")
         if values == "pending":
-            work_rows = [("", tr("preview.loading_works", "(loading work hierarchy…)"))]
-            key_value = year_value = tr("preview.loading_short", "(loading…)")
+            work_rows = [("", self.api.tr("preview.loading_works", "(loading work hierarchy…)"))]
+            key_value = year_value = self.api.tr("preview.loading_short", "(loading…)")
         elif not values:
-            no_work = tr("preview.no_work", "(no linked work)")
+            no_work = self.api.tr("preview.no_work", "(no linked work)")
             work_rows = [("", no_work)]
             key_value = year_value = no_work
         else:
             work_rows = [
-                (tr("field.%s" % name, name), values[name])
+                (self.api.tr(_FIELD_LABELS[name]), values[name])
                 for name in ("movement", "grouping", "work")
                 if values[name]
             ]
             if values["movement"] and values["numbering"]:
                 work_rows.append(
                     (
-                        tr("preview.movement_no", "movement no."),
-                        tr("preview.movement_of", "%d of %d") % values["numbering"],
+                        self.api.tr("preview.movement_no", "movement no."),
+                        self.api.tr("preview.movement_of", "%d of %d") % values["numbering"],
                     )
                 )
-            work_rows = work_rows or [("", tr("preview.empty", "(empty)"))]
-            none_value = tr("preview.none", "(none)")
+            work_rows = work_rows or [("", self.api.tr("preview.empty", "(empty)"))]
+            none_value = self.api.tr("preview.none", "(none)")
             key_value = values["key"] or none_value
             year_value = values["work_year"] or none_value
         self._set_preview("work", work_rows)
@@ -2936,7 +2971,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._set_preview("work_year", [("", year_value)])
         self._set_preview(
             "recordingdate",
-            [("", sections.get("recordingdate") or tr("preview.no_date", "(no date)"))],
+            [("", sections.get("recordingdate") or self.api.tr("preview.no_date", "(no date)"))],
         )
 
     # -- overrides table -------------------------------------------------
@@ -3034,148 +3069,148 @@ def _is_tag_target(option):
 # What the value in a tag actually is, in the style of Picard's own variable
 # documentation: the content, not the option that produced it.
 _TAG_VAR_DESCRIPTIONS = {
-    "title_canonical": ("var.tag.title_canonical", "The recording's title."),
-    "title_credited": (
+    "title_canonical": t_("var.tag.title_canonical", "The recording's title."),
+    "title_credited": t_(
         "var.tag.title_credited",
         "The track title as printed on this release.",
     ),
-    "artist_canonical": (
+    "artist_canonical": t_(
         "var.tag.artist_canonical",
         "The track artists after the role rules are applied (composers are "
         "removed by default), under their canonical MusicBrainz names.",
     ),
-    "artist_credited": (
+    "artist_credited": t_(
         "var.tag.artist_credited",
         "The track artists after the role rules are applied, as credited on "
         "this release.",
     ),
-    "artist_sort": (
+    "artist_sort": t_(
         "var.tag.artist_sort",
         "The sort names of the track artists after the role rules are applied.",
     ),
-    "albumartist_canonical": (
+    "albumartist_canonical": t_(
         "var.tag.albumartist_canonical",
         "The release artists after the role rules are applied (composers are "
         "removed by default), under their canonical MusicBrainz names.",
     ),
-    "albumartist_credited": (
+    "albumartist_credited": t_(
         "var.tag.albumartist_credited",
         "The release artists after the role rules are applied, as credited on "
         "this release.",
     ),
-    "albumartist_sort": (
+    "albumartist_sort": t_(
         "var.tag.albumartist_sort",
         "The sort names of the release artists after the role rules are "
         "applied.",
     ),
-    "artists_canonical": (
+    "artists_canonical": t_(
         "var.tag.artists_canonical",
         "The full release credit including the composer, under their "
         "canonical MusicBrainz names.",
     ),
-    "artists_credited": (
+    "artists_credited": t_(
         "var.tag.artists_credited",
         "The full release credit including the composer, as credited on this "
         "release.",
     ),
-    "artists_sort": (
+    "artists_sort": t_(
         "var.tag.artists_sort",
         "The sort names of the full release credit, including the composer.",
     ),
-    "composer_canonical": (
+    "composer_canonical": t_(
         "var.tag.composer_canonical",
         "The composers of the performed work, under their canonical "
         "MusicBrainz names.",
     ),
-    "composer_credited": (
+    "composer_credited": t_(
         "var.tag.composer_credited",
         "The composers of the performed work, as credited on this release.",
     ),
-    "composer_sort": (
+    "composer_sort": t_(
         "var.tag.composer_sort",
         "The sort names of the composers of the performed work.",
     ),
-    "conductor_canonical": (
+    "conductor_canonical": t_(
         "var.tag.conductor_canonical",
         "The conductors of the recording, under their canonical MusicBrainz "
         "names.",
     ),
-    "conductor_credited": (
+    "conductor_credited": t_(
         "var.tag.conductor_credited",
         "The conductors of the recording, as credited on this release.",
     ),
-    "conductor_sort": (
+    "conductor_sort": t_(
         "var.tag.conductor_sort",
         "The sort names of the conductors of the recording.",
     ),
-    "orchestra_canonical": (
+    "orchestra_canonical": t_(
         "var.tag.orchestra_canonical",
         "The orchestras performing the recording, under their canonical "
         "MusicBrainz names.",
     ),
-    "orchestra_credited": (
+    "orchestra_credited": t_(
         "var.tag.orchestra_credited",
         "The orchestras performing the recording, as credited on this release.",
     ),
-    "orchestra_sort": (
+    "orchestra_sort": t_(
         "var.tag.orchestra_sort",
         "The sort names of the orchestras performing the recording.",
     ),
-    "location_canonical": (
+    "location_canonical": t_(
         "var.tag.location_canonical",
         "The place the recording was made, under its canonical MusicBrainz "
         "name.",
     ),
-    "location_credited": (
+    "location_credited": t_(
         "var.tag.location_credited",
         "The place the recording was made, as credited on this release.",
     ),
-    "tag_movement": (
+    "tag_movement": t_(
         "var.tag.movement",
         "The movement, rendered from the work hierarchy through the movement "
         "template (by default the performed work), with the partial "
         "performance suffix where one applies.",
     ),
-    "tag_grouping": (
+    "tag_grouping": t_(
         "var.tag.grouping",
         "The grouping, rendered from the work hierarchy through the grouping "
         "template (by default the topmost work).",
     ),
-    "tag_work": (
+    "tag_work": t_(
         "var.tag.work",
         "The work, rendered from the work hierarchy through the work template "
         "(by default every level from the topmost work down to the performed "
         "one).",
     ),
-    "tag_movementnumber": (
+    "tag_movementnumber": t_(
         "var.tag.movementnumber",
         "The position of this track among the tracks of its parent work on "
         "this disc.",
     ),
-    "tag_movementtotal": (
+    "tag_movementtotal": t_(
         "var.tag.movementtotal",
         "The number of tracks belonging to that parent work on this disc.",
     ),
-    "tag_showmovement": (
+    "tag_showmovement": t_(
         "var.tag.showmovement",
         "Set to 1 whenever a movement was produced, so that players "
         "supporting it show the work and movement instead of the track title.",
     ),
-    "tag_key": (
+    "tag_key": t_(
         "var.tag.key",
         "The key of the performed work, taken from the nearest level of the "
         "hierarchy that names one.",
     ),
-    "tag_work_year": (
+    "tag_work_year": t_(
         "var.tag.work_year",
         "The year or span in which the work was composed, from the composer "
         "relationship dates, followed by the configured suffix.",
     ),
-    "tag_recordingdate": (
+    "tag_recordingdate": t_(
         "var.tag.recordingdate",
         "The dates of the recording sessions, in the configured date style.",
     ),
-    "tag_classical": (
+    "tag_classical": t_(
         "var.tag.classical",
         "The classical detection verdict for the release or track, written as "
         "the configured value for classical or for not classical.",
@@ -3241,10 +3276,9 @@ def _register_script_variables(api):
     user removed or renamed would otherwise stay announced under its old
     name."""
     api.unregister_all_script_variables()
-    tr = api.tr
     api.register_script_variable(
         "_sc_classical",
-        tr(
+        api.tr(
             "var.classical",
             "Whether the release (or track) was judged classical: 1 or 0. "
             "Only set while classical detection is enabled.",
@@ -3253,17 +3287,17 @@ def _register_script_variables(api):
     for signal in _CLASSICAL_SIGNALS:
         api.register_script_variable(
             "_sc_sig_" + signal,
-            tr(
+            api.tr(
                 "var.signal",
                 "Classical-detection signal “{label}”: 1 when it holds, "
                 "0 when it does not.",
-                label=tr("classical.col.%s" % signal, _CLASSICAL_SIGNAL_LABELS[signal]),
+                label=api.tr(_CLASSICAL_SIGNAL_LABELS[signal]),
             ),
             is_from_mb=True,
         )
     api.register_script_variable(
         "_sc_depth",
-        tr(
+        api.tr(
             "var.depth",
             "Number of levels in the performed work's hierarchy; 1 means a "
             "standalone work.",
@@ -3272,7 +3306,7 @@ def _register_script_variables(api):
     )
     api.register_script_variable(
         "_sc_top",
-        tr(
+        api.tr(
             "var.top",
             "The topmost work of the hierarchy, the same value the %top% "
             "template token renders.",
@@ -3281,7 +3315,7 @@ def _register_script_variables(api):
     )
     api.register_script_variable(
         "_sc_partial",
-        tr(
+        api.tr(
             "var.partial",
             "1 when the recording is a partial performance of the work, 0 otherwise.",
         ),
@@ -3290,7 +3324,7 @@ def _register_script_variables(api):
     for level in range(1, _SCRIPT_VAR_LEVELS + 1):
         api.register_script_variable(
             "_sc_l%d" % level,
-            tr(
+            api.tr(
                 "var.level",
                 "Level {n} of the work hierarchy: 1 is the performed work "
                 "itself, higher numbers are its parents up to %_sc_top%. "
@@ -3303,20 +3337,19 @@ def _register_script_variables(api):
         )
     setting = api.plugin_config
     for tag, option in _tag_variables(setting).items():
-        described = _TAG_VAR_DESCRIPTIONS.get(option)
-        if described is None:
+        if option in _TAG_VAR_DESCRIPTIONS:
+            documentation = api.tr(_TAG_VAR_DESCRIPTIONS[option])
+        else:
             # A tag target without a description of its own: say which
             # section it belongs to rather than nothing at all.
-            section, _tr_key, _text = _OPTION_LABELS[option]
-            heading_key, heading_text = _SECTION_LABELS[section]
-            documentation = tr(
+            section, _label = _OPTION_LABELS[option]
+            documentation = api.tr(
                 "var.tag",
                 "Tag Simple Classical is configured to write the “{section}” "
-                "section to.",
-                section=_plain(tr(heading_key, heading_text)),
+                "section to. The tag name can be changed in Options > Plugins > "
+                "Simple Classical.",
+                section=_plain(api.tr(_SECTION_LABELS[section])),
             )
-        else:
-            documentation = tr(*described)
         try:
             api.register_script_variable(
                 tag,

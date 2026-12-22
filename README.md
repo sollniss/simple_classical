@@ -450,10 +450,23 @@ User Interface) selects the catalog, and any missing key falls back to
 English. MusicBrainz relationship and tag names (`recorded at`,
 `ensemble`, …) are left untranslated on purpose.
 
-To add a language, copy `locale/en.toml` to `locale/<code>.toml` (e.g.
-`fr.toml`) and translate the values; the file is picked up on the next
-plugin load. Translations of the plugin description live in
-`MANIFEST.toml` (`description_i18n`, `long_description_i18n`).
+The English text lives in the code, as `api.tr("key", "text")` calls and
+`t_("key", "text")` markers in the option tables. `locale/en.toml` is
+generated from it and should not be edited by hand. With Picard 3.1's
+`picard-cli` (or a Picard checkout run from source):
+
+    picard-cli plugins translations extract .   # regenerate locale/en.toml
+    picard-cli plugins translations sync .      # add/remove keys in de, ja, …
+
+`sync` keeps existing translations and comments, adds new keys with an
+empty value (shown in English until translated) and drops keys the code no
+longer uses. It also copies the `manifest.*` entries of each language into
+the `*_i18n` tables of `MANIFEST.toml`, so translate the plugin description
+in the locale files, not in the manifest.
+
+To add a language, create an empty `locale/<code>.toml` (e.g. `fr.toml`),
+run `sync` and translate the values; the file is picked up on the next
+plugin load.
 
 ## Development environment
 
