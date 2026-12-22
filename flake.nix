@@ -74,12 +74,14 @@
           check = pkgs.writeShellApplication {
             name = "check";
             runtimeInputs = [
+              python
               pkgs.pyright
               pkgs.ruff
             ];
             text = ''
               ruff check .
               pyright
+              python -m pytest -q tests
             '';
           };
         in

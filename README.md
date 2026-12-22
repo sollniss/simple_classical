@@ -488,7 +488,8 @@ repository's checked-in `.envrc` once:
 
 Zed is configured in `.zed/settings.json` to load direnv and use the Pyright
 and Ruff binaries from the shell. Restart its language servers after the first
-environment build if the project was already open. Run both checks with:
+environment build if the project was already open. Run Ruff, Pyright and
+the tests in `tests/` with:
 
     check
 
