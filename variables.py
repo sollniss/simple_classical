@@ -118,6 +118,20 @@ _TAG_VAR_DESCRIPTIONS = {
         "var.tag.orchestra_sort",
         "The sort names of the orchestras performing the recording.",
     ),
+    "ensemble_canonical": t_(
+        "var.tag.ensemble_canonical",
+        "The choirs and chamber ensembles performing the recording, under "
+        "their canonical MusicBrainz names.",
+    ),
+    "ensemble_credited": t_(
+        "var.tag.ensemble_credited",
+        "The choirs and chamber ensembles performing the recording, as "
+        "credited on this release.",
+    ),
+    "ensemble_sort": t_(
+        "var.tag.ensemble_sort",
+        "The sort names of the choirs and chamber ensembles performing the recording.",
+    ),
     "location_canonical": t_(
         "var.tag.location_canonical",
         "The place the recording was made, under its canonical MusicBrainz name.",

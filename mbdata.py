@@ -207,6 +207,16 @@ def credit_entries(credits, indexes):
     return entries
 
 
+def _rel_entry(rel, node):
+    return {
+        "id": node["id"],
+        "name": node["name"],
+        "credit": rel.get("target-credit") or node["name"],
+        "sort": node.get("sort-name") or node["name"],
+        "join": "; ",
+    }
+
+
 def rel_entries(entity, target, reltype):
     """Entries for the targets of relationships of one type, deduplicated.
     Works for artists, places and areas (places have no sort name; the
@@ -217,15 +227,45 @@ def rel_entries(entity, target, reltype):
         if not node or node["id"] in seen:
             continue
         seen.add(node["id"])
-        entries.append(
-            {
-                "id": node["id"],
-                "name": node["name"],
-                "credit": rel.get("target-credit") or node["name"],
-                "sort": node.get("sort-name") or node["name"],
-                "join": "; ",
-            }
-        )
+        entries.append(_rel_entry(rel, node))
+    return entries
+
+
+# The performer relationships an ensemble can be credited with.  A choir is
+# a 'vocal' performer with the 'choir vocals' attribute, a string quartet an
+# 'instrument' performer playing 'string quartet' (its members are credited
+# with their own instruments alongside).
+_PERFORMER_REL_TYPES = ("instrument", "vocal", "performer")
+_ENSEMBLE_ARTIST_TYPES = {"Orchestra", "Choir"}
+
+
+def _is_ensemble(rel, artist):
+    """Choirs, orchestras and groups playing an instrument.  Any other group
+    is left out: pop bands are credited as 'performer' or for backing vocals
+    as groups too."""
+    if artist.get("type") in _ENSEMBLE_ARTIST_TYPES:
+        return True
+    if "choir vocals" in (rel.get("attributes") or []):
+        return True
+    return rel.get("type") == "instrument" and artist.get("type") == "Group"
+
+
+def ensemble_entries(recording):
+    """Choirs and chamber ensembles performing the recording, apart from the
+    orchestras its 'performing orchestra' relationships already name."""
+    seen = {
+        entry["id"]
+        for entry in rel_entries(recording, "artist", "performing orchestra")
+    }
+    entries = []
+    for rel in _work_rels(recording, target="artist"):
+        artist = rel.get("artist")
+        if rel.get("type") not in _PERFORMER_REL_TYPES or not artist:
+            continue
+        if artist["id"] in seen or not _is_ensemble(rel, artist):
+            continue
+        seen.add(artist["id"])
+        entries.append(_rel_entry(rel, artist))
     return entries
 
 

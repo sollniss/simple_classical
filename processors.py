@@ -22,6 +22,7 @@ from .mbdata import (
     composer_rels,
     credit_entries,
     date_value,
+    ensemble_entries,
     key_attribute,
     levels_from_docs,
     parent_rel,
@@ -98,6 +99,7 @@ def process_track(api, track, metadata, track_node, release_node=None):
 
     conductor_entries = rel_entries(recording, "artist", "conductor")
     orchestra_entries = rel_entries(recording, "artist", "performing orchestra")
+    ensembles = ensemble_entries(recording)
     composer_entries = rel_entries(work, "artist", "composer") if work else []
     span = performance_span(performance)
 
@@ -164,6 +166,7 @@ def process_track(api, track, metadata, track_node, release_node=None):
         apply_people(setting, metadata, "artists", artists_entries or [], written)
         apply_people(setting, metadata, "conductor", conductor_entries, written)
         apply_people(setting, metadata, "orchestra", orchestra_entries, written)
+        apply_people(setting, metadata, "ensemble", ensembles, written)
         apply_people(setting, metadata, "composer", composer_entries, written)
         if results["locations"] is not None:
             apply_location(

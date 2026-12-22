@@ -847,6 +847,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             "composer",
             "conductor",
             "orchestra",
+            "ensemble",
             "location",
         ):
             data = sections.get(key)

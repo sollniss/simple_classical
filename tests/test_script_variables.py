@@ -6,15 +6,15 @@ def test_reregistering_replaces_entries(plugin, api, make_api, registered):
     other.register_script_variable("other_var", "From another plugin")
 
     plugin.variables.register_script_variables(api)
-    assert "ensemble" in registered()
+    assert "work_year" in registered()
 
-    api.plugin_config["orchestra_canonical"] = "orch_renamed"
+    api.plugin_config["tag_work_year"] = "year_renamed"
     plugin.variables.register_script_variables(api)
     plugin.variables.register_script_variables(api)
 
     names = registered()
-    assert "ensemble" not in names
-    assert "orch_renamed" in names
+    assert "work_year" not in names
+    assert "year_renamed" in names
     assert "other_var" in registered("other")
     assert api.logger.warnings == []
 
@@ -46,7 +46,7 @@ def test_tag_titles(plugin, make_api):
     api.plugin_config["conductor_canonical"] = "conductor; myconductor"
     api.plugin_config["tag_work_year"] = "_hidden_year"
     plugin.variables.register_script_variables(api)
-    assert display_tag_name("ensemble") == "Ensemble / Orchestra"
+    assert display_tag_name("ensemble") == "Ensemble / Orchestra, Choir & ensemble"
     assert display_tag_name("myconductor") == "myconductor / Conductor"
     assert display_tag_name("conductorsort") == "Conductor Sort Order / Conductor"
     # names saying what the section does are shown once
@@ -73,7 +73,7 @@ def test_tag_shared_by_sections(plugin, api, registered):
 def test_tag_titles_translated(plugin, make_api):
     api = make_api(locale="de")
     plugin.variables.register_script_variables(api)
-    assert display_tag_name("ensemble") == "Ensemble / Orchester"
+    assert display_tag_name("ensemble") == "Ensemble / Orchester, Chor & Ensemble"
     assert display_tag_name("location") == "Aufnahmeort"
 
 

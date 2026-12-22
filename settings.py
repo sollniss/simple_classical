@@ -22,6 +22,7 @@ SECTION_DEFAULTS = {
     "composer": (True, "composer", "", "composersort", True),
     "conductor": (True, "conductor", "", "conductorsort", True),
     "orchestra": (True, "ensemble; performer:orchestra", "", "", True),
+    "ensemble": (True, "ensemble", "", "", True),
     "location": (True, "location", "", "", True),
 }
 
@@ -187,6 +188,7 @@ SECTION_LABELS = {
     "composer": t_("section.composer.label", "Composer"),
     "conductor": t_("section.conductor.label", "Conductor"),
     "orchestra": t_("section.orchestra.label", "Orchestra"),
+    "ensemble": t_("section.ensemble.label", "Choir && ensemble"),
     "location": t_("section.location.label", "Recording location"),
     "classical": t_("section.classical.label", "Classical detection"),
     "recdate": t_("section.recdate.label", "Recording date"),
@@ -259,6 +261,20 @@ PEOPLE_UI = [
             "relationship. 'ensemble' is the classical tag understood by players "
             "like MPD, Roon or Squeezebox; 'performer:orchestra' is Picard's own "
             "tag for this relationship.",
+        ),
+        True,
+        True,
+        False,
+    ),
+    (
+        "ensemble",
+        t_(
+            "section.ensemble.note",
+            "Choirs and chamber ensembles (e.g. a string quartet) credited as "
+            "performers of the recording. Orchestras come from the orchestra "
+            "section; both write 'ensemble' by default and add to each other. "
+            "Picard writes these performers to its own tags already (e.g. "
+            "'performer:choir vocals').",
         ),
         True,
         True,
@@ -342,6 +358,8 @@ _PORTABLE_TAGS = {
     "conductor_sort": "conductorsort",
     "orchestra_canonical": "ensemble; performer:orchestra",
     "orchestra_credited": "",
+    "ensemble_canonical": "ensemble",
+    "ensemble_credited": "",
     "location_canonical": "location",
     "location_credited": "",
     "tag_movement": "movement; part",
@@ -363,6 +381,8 @@ TAG_PRESETS = [
         dict(
             _PORTABLE_TAGS,
             orchestra_canonical="performer:orchestra",
+            # Picard writes them to its performer:<instrument> tags itself
+            ensemble_canonical="",
             tag_movement="movement",
         ),
     ),

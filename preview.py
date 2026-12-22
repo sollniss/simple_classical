@@ -18,6 +18,7 @@ from .mbdata import (
     credit_artist_ids,
     credit_entries,
     date_value,
+    ensemble_entries,
     location_entries,
     next_parent_id,
     parent_rel,
@@ -108,6 +109,7 @@ def preview_sections(
     people("composer", rel_entries(work, "artist", "composer") if work else [])
     people("conductor", rel_entries(recording, "artist", "conductor"))
     people("orchestra", rel_entries(recording, "artist", "performing orchestra"))
+    people("ensemble", ensemble_entries(recording))
     people("location", location_entries(recording, setting["location_area_fallback"]))
 
     pending = []

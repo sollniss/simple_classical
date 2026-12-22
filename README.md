@@ -115,7 +115,8 @@ The individual sections are, in the order they appear:
 **Classical detection** — see
 [Classical-or-not detection](#classical-or-not-detection) below.
 
-**Title, Artist, Album artist, Artists, Composer, Conductor, Orchestra**
+**Title, Artist, Album artist, Artists, Composer, Conductor, Orchestra,
+Choir & ensemble**
 
 Every section has "Write canonical to" / "Write credited to" / "Write sort
 to" tag lists (separate multiple tag names with `;`; empty = don't write)
@@ -144,6 +145,14 @@ and a "Split into multiple values" checkbox.
   The conductor sort name additionally goes to the custom
   `conductorsort`. These sections replace Picard's values by default; choose
   another write policy to append, merge or preserve existing values.
+- Choir & ensemble covers the other groups performing the recording:
+  choirs (credited for "choir vocals") and chamber ensembles playing as one,
+  like a string quartet credited for "string quartet". Plain groups on other
+  performer relationships are left out, since that is how pop bands are
+  credited too. It writes to `ensemble` as well, so by default `ensemble`
+  lists the orchestra and the choir together. Picard already writes these
+  performers to its own tags (`performer:choir vocals`, …), so the
+  Picard-native preset leaves this section's targets empty.
 - Recording location (default tag `location`, the classical Vorbis
   field also supported by MPD) is the recording's "recorded at" place,
   where the venue identifies the instrument (i.e. for organ recordings)

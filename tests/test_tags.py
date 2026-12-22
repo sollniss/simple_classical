@@ -62,3 +62,41 @@ def test_year_span(plugin):
     )
     assert plugin.mbdata.year_span([{"begin": "1808"}]) == "1808"
     assert plugin.mbdata.year_span([{}]) is None
+
+
+def _performer(reltype, name, artist_type, *attributes):
+    return {
+        "target-type": "artist",
+        "type": reltype,
+        "attributes": list(attributes),
+        "artist": {"id": name, "name": name, "sort-name": name, "type": artist_type},
+    }
+
+
+def test_ensemble_entries(plugin):
+    recording = {
+        "relations": [
+            _performer("performing orchestra", "English Baroque Soloists", "Orchestra"),
+            _performer("vocal", "Monteverdi Choir", "Choir", "choir vocals"),
+            _performer(
+                "instrument", "Emerson String Quartet", "Group", "string quartet"
+            ),
+            _performer("instrument", "Eugene Drucker", "Person", "violin"),
+            _performer("vocal", "Nancy Argenta", "Person", "soprano vocals"),
+            # pop groups: a band as performer, backing vocals by a group
+            _performer("performer", "Coldplay", "Group"),
+            _performer("vocal", "The Matrix", "Group", "additional"),
+            # a choir without an artist type, an orchestra linked as performer
+            _performer("vocal", "Some Choir", None, "choir vocals"),
+            _performer("performer", "Wiener Philharmoniker", "Orchestra"),
+            # already named by the orchestra section
+            _performer("performer", "English Baroque Soloists", "Orchestra"),
+        ]
+    }
+    names = [entry["name"] for entry in plugin.mbdata.ensemble_entries(recording)]
+    assert names == [
+        "Monteverdi Choir",
+        "Emerson String Quartet",
+        "Some Choir",
+        "Wiener Philharmoniker",
+    ]
