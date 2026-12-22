@@ -40,6 +40,7 @@
 "role.composer" = "作曲者:"
 "role.conductor" = "指揮者:"
 "role.orchestra" = "オーケストラ:"
+"role.ensemble" = "合唱・アンサンブル:"
 
 "preset.box" = "タグプリセット"
 "preset.apply" = "プリセットを適用"
@@ -142,6 +143,7 @@
 "option.role.composer" = "作曲者の扱い"
 "option.role.conductor" = "指揮者の扱い"
 "option.role.orchestra" = "オーケストラの扱い"
+"option.role.ensemble" = "合唱・アンサンブルの扱い"
 "option.classical_rules" = "判定ルール"
 "option.depth_overrides" = "深さごとの上書き"
 "option.location_fallback" = "地域へのフォールバック"

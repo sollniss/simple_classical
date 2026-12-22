@@ -56,6 +56,7 @@ _ROLE_LABELS = {
     "composer": t_("role.composer", "Composer:"),
     "conductor": t_("role.conductor", "Conductor:"),
     "orchestra": t_("role.orchestra", "Orchestra:"),
+    "ensemble": t_("role.ensemble", "Choir/ensemble:"),
 }
 
 

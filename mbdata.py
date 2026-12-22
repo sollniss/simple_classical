@@ -278,12 +278,13 @@ def location_entries(recording, area_fallback):
     return entries
 
 
-ROLES = ("composer", "conductor", "orchestra")
+ROLES = ("composer", "conductor", "orchestra", "ensemble")
 
 
 def collect_release_roles(release):
-    """Release-wide role data ({role: {"ids", "entries"}}): conductors and
-    orchestras from all recordings, composers from all performed works."""
+    """Release-wide role data ({role: {"ids", "entries"}}): conductors,
+    orchestras and ensembles from all recordings, composers from all
+    performed works."""
     entries = {role: [] for role in ROLES}
     seen = {role: set() for role in ROLES}
 
@@ -300,6 +301,7 @@ def collect_release_roles(release):
             collect(
                 "orchestra", rel_entries(recording, "artist", "performing orchestra")
             )
+            collect("ensemble", ensemble_entries(recording))
     for work in iter_release_works(release):
         collect("composer", rel_entries(work, "artist", "composer"))
     return {role: {"ids": seen[role], "entries": entries[role]} for role in ROLES}
@@ -307,8 +309,8 @@ def collect_release_roles(release):
 
 def track_roles(release_roles, recording, work):
     """Role data for one track's artist rules: removal matches release-wide
-    role members, additions use this track's own conductor/orchestra and
-    the performed work's composers."""
+    role members, additions use this track's own performers and the
+    performed work's composers."""
     return {
         "composer": {
             "ids": release_roles["composer"]["ids"],
@@ -321,6 +323,10 @@ def track_roles(release_roles, recording, work):
         "orchestra": {
             "ids": release_roles["orchestra"]["ids"],
             "entries": rel_entries(recording, "artist", "performing orchestra"),
+        },
+        "ensemble": {
+            "ids": release_roles["ensemble"]["ids"],
+            "entries": ensemble_entries(recording),
         },
     }
 

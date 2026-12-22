@@ -41,6 +41,7 @@
 "role.composer" = "Komponist:"
 "role.conductor" = "Dirigent:"
 "role.orchestra" = "Orchester:"
+"role.ensemble" = "Chor/Ensemble:"
 
 "preset.box" = "Tagging-Voreinstellung"
 "preset.apply" = "Voreinstellung anwenden"
@@ -143,6 +144,7 @@
 "option.role.composer" = "Komponisten-Regel"
 "option.role.conductor" = "Dirigenten-Regel"
 "option.role.orchestra" = "Orchester-Regel"
+"option.role.ensemble" = "Chor/Ensemble-Regel"
 "option.classical_rules" = "Erkennungsregeln"
 "option.depth_overrides" = "Überschreibungen pro Tiefe"
 "option.location_fallback" = "Rückgriff auf die Region"

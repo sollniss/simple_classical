@@ -130,13 +130,16 @@ and a "Split into multiple values" checkbox.
   join phrases ("A & B", "A feat. B"); where removing the composer breaks
   adjacency, artists are joined with `; `.
 - Artist/Album artist start from the release credit and apply a
-  configurable rule (_Keep as credited_, _Remove if present_ or _Add if missing_)
-  per role (Composer, Conductor, Orchestra) (default: composers removed,
-  everything else kept). Roles are matched via the relationships:
-  composers of the performed works, conductors and performing orchestras of
-  the recordings. The section's write policy decides whether generated values
-  replace or coexist with Picard's values; soloists and other performers
-  in the credit are always kept as-is.
+  configurable rule (_Keep as credited_, _Remove if present_ or _Add if
+  missing_) per role (Composer, Conductor, Orchestra, Choir/ensemble)
+  (default: composers removed, everything else kept). Roles are matched via
+  the relationships: composers of the performed works, and the conductors,
+  performing orchestras and choirs/ensembles (see Choir & ensemble below) of
+  the recordings. With Choir/ensemble on _Add if missing_, a release
+  credited to "Bach; Gardiner" gets "Monteverdi Choir" added. The section's
+  write policy decides whether generated values replace or coexist with
+  Picard's values; soloists and other performers in the credit are always
+  kept as-is.
 - Conductor, Orchestra and Composer come from the recording/work
   relationships and default to the tags players actually read: the
   standard `composer`/`composersort` and `conductor`, for the

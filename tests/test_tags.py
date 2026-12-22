@@ -100,3 +100,51 @@ def test_ensemble_entries(plugin):
         "Some Choir",
         "Wiener Philharmoniker",
     ]
+
+
+def _release(credit_names, relations):
+    return {
+        "artist-credit": [
+            {"name": name, "joinphrase": "; ", "artist": {"id": name, "name": name}}
+            for name in credit_names
+        ],
+        "media": [{"tracks": [{"id": "t1", "recording": {"relations": relations}}]}],
+    }
+
+
+def test_ensemble_role(plugin, api):
+    mbdata, people = plugin.mbdata, plugin.people
+    quartet = _performer(
+        "instrument", "Emerson String Quartet", "Group", "string quartet"
+    )
+    choir = _performer("vocal", "Monteverdi Choir", "Choir", "choir vocals")
+    setting = api.plugin_config
+
+    def artist(release):
+        recording = release["media"][0]["tracks"][0]["recording"]
+        roles = mbdata.track_roles(
+            mbdata.collect_release_roles(release), recording, None
+        )
+        credits = release["artist-credit"]
+        return [
+            e["name"] for e in people.adjust_credit(setting, "artist", credits, roles)
+        ]
+
+    with_choir = _release(["Johann Sebastian Bach"], [choir])
+    with_quartet = _release(["Béla Bartók", "Emerson String Quartet"], [quartet])
+    assert artist(with_choir) == ["Johann Sebastian Bach"]  # kept as credited
+    setting["artist_role_ensemble"] = "add"
+    assert artist(with_choir) == ["Johann Sebastian Bach", "Monteverdi Choir"]
+    setting["artist_role_ensemble"] = "remove"
+    assert artist(with_quartet) == ["Béla Bartók"]
+
+
+def test_ensembles_are_not_an_orchestra_signal(plugin):
+    mbdata = plugin.mbdata
+    quartet = _performer(
+        "instrument", "Emerson String Quartet", "Group", "string quartet"
+    )
+    release = _release(["Emerson String Quartet"], [quartet])
+    roles = mbdata.collect_release_roles(release)
+    signals = plugin.classical.classical_signals(release, roles, set())
+    assert not signals["conductor_orchestra"]

@@ -52,9 +52,11 @@ _EXTRA_DEFAULTS = [
     ("artist_role_composer", "remove"),
     ("artist_role_conductor", "keep"),
     ("artist_role_orchestra", "keep"),
+    ("artist_role_ensemble", "keep"),
     ("albumartist_role_composer", "remove"),
     ("albumartist_role_conductor", "keep"),
     ("albumartist_role_orchestra", "keep"),
+    ("albumartist_role_ensemble", "keep"),
     # recording location: 'recorded in' areas are often just a city or
     # country, so the fallback is opt-in
     ("location_area_fallback", False),
@@ -419,6 +421,7 @@ _ROLE_TITLES = {
     "composer": t_("option.role.composer", "Composer role"),
     "conductor": t_("option.role.conductor", "Conductor role"),
     "orchestra": t_("option.role.orchestra", "Orchestra role"),
+    "ensemble": t_("option.role.ensemble", "Choir/ensemble role"),
 }
 
 # Options outside the people sections: (option, section, label).
