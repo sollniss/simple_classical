@@ -70,8 +70,14 @@ Symphony no. 9, last track:
 ## The options page
 
 Options → Plugins → Simple Classical. A Preview box at the top
-takes a MusicBrainz release URL or MBID: pick a track and every section
-shows a live previewr of the values it produces.
+takes an album loaded in Picard or a MusicBrainz release URL or MBID:
+pick a track and every section shows a live preview of the values it
+produces. The album, track or file selected in Picard is shown right
+away. A loaded album is previewed from the data Picard loaded it with,
+so it needs no new requests and shows what tagging it saw; a release
+pasted in is fetched. (Picard offers plugins no official way to read
+its loaded albums. Should a Picard version change how it keeps them,
+the list stays empty and pasting a release still works.)
 (Values are shown even for disabled sections, so you can see what enabling one would do.)
 
 The **Tagging preset** box can populate all output tag fields for:

@@ -120,3 +120,77 @@ def test_no_tagger(loaded, api):
     assert loaded.loaded_albums(api) == []
     assert loaded.selected_album(api) is None
     assert loaded.album_data(api, RELEASE_ID) is None
+
+
+def test_options_page_previews_the_selected_track(plugin, api, qapp, mass):
+    # no mb_api on the test api: anything fetched instead would raise
+    mass._release_node_cache = {
+        "id": RELEASE_ID,
+        "title": "Mass in B minor",
+        "artist-credit": [
+            {"name": "Gardiner", "joinphrase": "", "artist": {"id": "g", "name": "G"}}
+        ],
+        "media": [
+            {
+                "position": 1,
+                "tracks": [
+                    {"id": "t1", "number": "1", "title": "Kyrie", "recording": {}},
+                    {"id": "t2", "number": "2", "title": "Christe", "recording": {}},
+                ],
+            }
+        ],
+    }
+    plugin.fetching.album_cache(mass)["locations"] = {"data": {}}
+    api.tagger = _Tagger([mass], [_Track(mass, "t2")])
+    plugin.options_page.SimpleClassicalOptionsPage.api = api
+    page = plugin.options_page.SimpleClassicalOptionsPage()
+    page.load()
+    page.show()
+    page._apply_pending_loaded()
+    assert page._preview_input.currentText() == "Mass in B minor – Bach; Gardiner"
+    assert page._preview_tracks.currentText() == "1-2 Christe"
+    assert page._preview_status.text() == "Gardiner — Mass in B minor"
+    page.deleteLater()
+
+
+def test_options_page_without_picard_internals(plugin, api, qapp):
+    # the test api has no tagger: the page shows as usual, with nothing listed
+    plugin.options_page.SimpleClassicalOptionsPage.api = api
+    page = plugin.options_page.SimpleClassicalOptionsPage()
+    page.load()
+    page.show()
+    assert page._preview_input.count() == 0
+    assert page._preview_release is None
+    page.deleteLater()
+
+
+class _MbApi:
+    def __init__(self):
+        self.paths = []
+
+    def get(self, path, handler, **kwargs):
+        self.paths.append(path)
+
+
+class _GlobalConfig:
+    def __init__(self):
+        self.setting = {"track_ars": True, "use_genres": True}
+
+
+def test_options_page_fetches_what_it_cannot_read(plugin, api, qapp, mass):
+    # a recording in a shape the preview does not know
+    mass._release_node_cache = {
+        "id": RELEASE_ID,
+        "media": [{"tracks": [{"id": "t1", "recording": "not a recording"}]}],
+    }
+    plugin.fetching.album_cache(mass)["locations"] = {"data": {}}
+    api.tagger = _Tagger([mass], [mass])
+    api.mb_api = _MbApi()
+    api.global_config = _GlobalConfig()
+    plugin.options_page.SimpleClassicalOptionsPage.api = api
+    page = plugin.options_page.SimpleClassicalOptionsPage()
+    page.load()
+    page.show()
+    page._refresh_preview()
+    assert api.mb_api.paths == ["/release/" + RELEASE_ID]
+    page.deleteLater()

@@ -52,10 +52,10 @@
 "preset.mpd" = "MPD"
 
 "preview.box" = "Vorschau"
-"preview.placeholder" = "MusicBrainz-Veröffentlichungs-URL oder MBID"
+"preview.placeholder" = "Ein in Picard geladenes Album, eine MusicBrainz-Veröffentlichungs-URL oder MBID"
 "preview.load" = "Laden"
 "preview.track" = "Track:"
-"preview.hint" = "Laden Sie eine Veröffentlichung, um unter jedem Abschnitt eine Vorschau der jeweiligen Werte anzuzeigen."
+"preview.hint" = "Wählen Sie ein in Picard geladenes Album oder fügen Sie eine Veröffentlichung ein, um unter jedem Abschnitt eine Vorschau der jeweiligen Werte anzuzeigen."
 "preview.invalid" = "Bitte einen Veröffentlichungs-Link oder eine MBID einfügen (andere Objekte werden nicht unterstützt)."
 "preview.loading" = "Veröffentlichung wird geladen…"
 "preview.failed" = "Die Veröffentlichung konnte nicht geladen werden."

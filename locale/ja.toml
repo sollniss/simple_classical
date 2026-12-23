@@ -51,10 +51,10 @@
 "preset.mpd" = "MPD"
 
 "preview.box" = "プレビュー"
-"preview.placeholder" = "MusicBrainz リリースの URL または MBID"
+"preview.placeholder" = "Picard で読み込んだアルバム、または MusicBrainz リリースの URL か MBID"
 "preview.load" = "読み込む"
 "preview.track" = "トラック:"
-"preview.hint" = "リリースを読み込むと、各セクションの下部に現在の（未保存の）設定で生成される値が表示される。"
+"preview.hint" = "Picard で読み込んだアルバムを選ぶか、リリースを貼り付けると、各セクションの下部に現在の（未保存の）設定で生成される値が表示される。"
 "preview.invalid" = "リリースのリンクまたは MBID を貼り付けてください（他のエンティティには未対応）。"
 "preview.loading" = "リリースを読込中…"
 "preview.failed" = "リリースを読み込めませんでした。"

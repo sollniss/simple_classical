@@ -7,9 +7,10 @@ from picard.plugin3.api import OptionsPage, PageOptionConfigs
 from PyQt6 import QtCore, QtWidgets
 
 from .classical import unavailable_signals
-from .fetching import WORK_INC
+from .fetching import BROWSE_LIMIT, PLACE_INC, WORK_INC
 from .i18n import t_
-from .mbdata import ROLES
+from .loaded import album_data, loaded_albums, selected_album
+from .mbdata import ROLES, recording_locations
 from .preview import MBID_RE, PREVIEW_INC, preview_sections
 from .settings import (
     CLASSICAL_SCOPES,
@@ -94,8 +95,18 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preview_release = None
         self._preview_works = {}
         self._preview_inflight = set()
+        # recording_locations data, None while it is read off the release
+        self._preview_locations = None
         self._preview_rows = {}  # preview key -> rows currently shown
         self._pending_loaded = None  # release response not yet shown
+        self._preview_track_wanted = None  # track id to select once loaded
+        # the album picked from Picard's selection, so that coming back to
+        # the page does not undo a release picked by hand
+        self._preview_auto = None
+        # bumped on every load; responses for an earlier load are dropped
+        self._preview_generation = 0
+        # release id while the preview shows data read from Picard
+        self._preview_from_picard = None
         self._alive = {"value": True}
         self.destroyed.connect(
             lambda *args, alive=self._alive: alive.update(value=False)
@@ -216,13 +227,33 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._layout.addWidget(box)
         form = QtWidgets.QFormLayout(box)
         row = QtWidgets.QHBoxLayout()
-        self._preview_input = QtWidgets.QLineEdit()
-        self._preview_input.setPlaceholderText(
-            self.api.tr("preview.placeholder", "MusicBrainz release URL or MBID")
+        self._preview_input = QtWidgets.QComboBox()
+        self._preview_input.setEditable(True)
+        self._preview_input.setInsertPolicy(QtWidgets.QComboBox.InsertPolicy.NoInsert)
+        self._preview_input.setSizeAdjustPolicy(
+            QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
-        self._preview_input.returnPressed.connect(self._load_preview)
+        self._preview_input.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed,
+        )
+        # Enter on a listed album emits both signals; the timer makes it one load
+        self._preview_load_timer = QtCore.QTimer(self)
+        self._preview_load_timer.setSingleShot(True)
+        self._preview_load_timer.setInterval(0)
+        self._preview_load_timer.timeout.connect(self._load_preview)
+        self._preview_input.activated.connect(self._preview_load_timer.start)
+        line_edit = self._preview_input.lineEdit()
+        if line_edit is not None:
+            line_edit.setPlaceholderText(
+                self.api.tr(
+                    "preview.placeholder",
+                    "An album loaded in Picard, or a MusicBrainz release URL or MBID",
+                )
+            )
+            line_edit.returnPressed.connect(self._preview_load_timer.start)
         load_button = QtWidgets.QPushButton(self.api.tr("preview.load", "Load"))
-        load_button.clicked.connect(self._load_preview)
+        load_button.clicked.connect(self._preview_load_timer.start)
         row.addWidget(self._preview_input)
         row.addWidget(load_button)
         form.addRow(row)
@@ -232,8 +263,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._preview_status = QtWidgets.QLabel(
             self.api.tr(
                 "preview.hint",
-                "Load a release to see, next to each section, the values it "
-                "produces with the current (unsaved) settings.",
+                "Pick an album loaded in Picard or paste a release to see, "
+                "next to each section, the values it produces with the "
+                "current (unsaved) settings.",
             )
         )
         self._preview_status.setWordWrap(True)
@@ -624,8 +656,38 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     # -- preview ---------------------------------------------------------
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._refresh_album_list()
+        target = selected_album(self.api)
+        if target is None or target == self._preview_auto:
+            return
+        self._preview_auto = target
+        release_id, track_id = target
+        index = self._preview_input.findData(release_id)
+        if index >= 0:
+            self._preview_input.setCurrentIndex(index)
+            self._start_preview(release_id, track_id)
+
+    def _refresh_album_list(self):
+        """List the albums loaded in Picard, keeping what is typed in."""
+        combo = self._preview_input
+        text = combo.currentText()
+        combo.blockSignals(True)
+        combo.clear()
+        for release_id, label in loaded_albums(self.api):
+            combo.addItem(label, release_id)
+        combo.setCurrentIndex(combo.findText(text) if text else -1)
+        combo.setEditText(text)
+        combo.blockSignals(False)
+
     def _load_preview(self):
-        text = self._preview_input.text().strip()
+        combo = self._preview_input
+        text = combo.currentText().strip()
+        index = combo.currentIndex()
+        if index >= 0 and combo.itemText(index) == text:
+            self._start_preview(combo.itemData(index))
+            return
         match = MBID_RE.search(text)
         if not match or ("musicbrainz.org" in text and "/release/" not in text):
             self._preview_status.setText(
@@ -636,24 +698,78 @@ class SimpleClassicalOptionsPage(OptionsPage):
                 )
             )
             return
+        self._start_preview(match.group(0).lower())
+
+    def _start_preview(self, release_id, track_id=None, use_loaded=True):
+        """Show release_id: from the data Picard already holds when the album
+        is loaded there, otherwise fetched from MusicBrainz."""
+        self._preview_generation += 1
+        generation = self._preview_generation
         self._preview_release = None
         self._preview_works = {}
         self._preview_inflight = set()
+        self._preview_locations = None
         self._pending_loaded = None
+        self._preview_track_wanted = track_id
+        self._preview_from_picard = None
         self._preview_tracks.blockSignals(True)
         self._preview_tracks.clear()
         self._preview_tracks.blockSignals(False)
+
+        loaded = album_data(self.api, release_id) if use_loaded else None
+        if loaded is not None:
+            self._preview_from_picard = release_id
+            release, works, locations = loaded
+            self._preview_works = dict(works)
+            if locations is None:
+                # the album was tagged without its locations, so browse them
+                self._preview_locations = {}
+                self._fetch_preview_locations(release_id, 0)
+            else:
+                self._preview_locations = locations
+            self._preview_loaded(release, None)
+            return
+
         self._preview_status.setText(self.api.tr("preview.loading", "Loading release…"))
         alive = self._alive
 
         def handler(document, reply, error):
-            if alive["value"]:
+            if alive["value"] and generation == self._preview_generation:
                 self._preview_loaded(document, error)
 
         self.api.mb_api.get(
-            "/release/" + match.group(0).lower(),
+            "/release/" + release_id,
             handler,
             unencoded_queryargs={"inc": PREVIEW_INC},
+        )
+
+    def _fetch_preview_locations(self, release_id, offset):
+        alive = self._alive
+        generation = self._preview_generation
+
+        def handler(document, reply, error):
+            if not alive["value"] or generation != self._preview_generation:
+                return
+            locations = self._preview_locations
+            if locations is None:
+                return
+            recordings = [] if error else (document or {}).get("recordings") or []
+            locations.update(recording_locations(recordings))
+            next_offset = offset + len(recordings)
+            total = 0 if error else (document or {}).get("recording-count") or 0
+            if recordings and next_offset < total:
+                self._fetch_preview_locations(release_id, next_offset)
+            self._schedule_preview_refresh()
+
+        self.api.mb_api.get(
+            "/recording",
+            handler,
+            unencoded_queryargs={
+                "release": release_id,
+                "inc": PLACE_INC,
+                "limit": str(BROWSE_LIMIT),
+                "offset": str(offset),
+            },
         )
 
     def _preview_loaded(self, document, error):
@@ -683,6 +799,11 @@ class SimpleClassicalOptionsPage(OptionsPage):
                     ),
                     (medium_index, track_index),
                 )
+                if track.get("id") and track.get("id") == self._preview_track_wanted:
+                    self._preview_tracks.setCurrentIndex(
+                        self._preview_tracks.count() - 1
+                    )
+        self._preview_track_wanted = None
         self._preview_tracks.blockSignals(False)
         artist = "".join(
             (credit.get("name") or "") + (credit.get("joinphrase") or "")
@@ -779,19 +900,32 @@ class SimpleClassicalOptionsPage(OptionsPage):
         if release is None or position is None:
             return
         medium_index, track_index = position
-        track = release["media"][medium_index]["tracks"][track_index]
         use_genres = bool(self.api.global_config.setting["use_genres"])
-        # the preview always fetches relationships, but a real run only has
-        # them when Picard is set to, so it is shown the way a run would see it
+        # a release fetched for the preview has every relationship, but a
+        # real run only has them when Picard is set to fetch them, so it is
+        # shown the way a run would see it
         unavailable = unavailable_signals(self.api.global_config.setting)
-        sections, pending = preview_sections(
-            self._ui_settings(),
-            release,
-            track,
-            self._preview_get_work,
-            use_genres,
-            unavailable,
-        )
+        track = {}
+        try:
+            track = release["media"][medium_index]["tracks"][track_index]
+            sections, pending = preview_sections(
+                self._ui_settings(),
+                release,
+                track,
+                self._preview_get_work,
+                use_genres,
+                unavailable,
+                self._preview_locations,
+            )
+        except Exception as error:
+            # data read from Picard in a shape this plugin does not know (see
+            # loaded.py): fetch the release instead
+            if self._preview_from_picard is None:
+                raise
+            self.api.logger.debug("cannot preview Picard's release data: %r", error)
+            track_id = track.get("id") if isinstance(track, dict) else None
+            self._start_preview(self._preview_from_picard, track_id, use_loaded=False)
+            return
         for work_id in pending:
             self._fetch_preview_work(work_id)
 
