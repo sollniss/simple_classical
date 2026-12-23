@@ -269,12 +269,12 @@ def ensemble_entries(recording):
     return entries
 
 
-def location_entries(recording, area_fallback):
-    """'recorded at' places, optionally falling back to 'recorded in'
-    areas."""
-    entries = rel_entries(recording, "place", "recorded at")
+def location_entries(found, area_fallback):
+    """'recorded at' places of a recording_locations entry, optionally
+    falling back to its 'recorded in' areas."""
+    entries = (found or {}).get("place") or []
     if not entries and area_fallback:
-        entries = rel_entries(recording, "area", "recorded in")
+        entries = (found or {}).get("area") or []
     return entries
 
 
@@ -447,3 +447,17 @@ def recording_date_span(recording):
             ends = sorted(rel["end"] for rel in rels if rel.get("end"))
             return (begins[0] if begins else None, ends[-1] if ends else None)
     return (None, None)
+
+
+def recording_locations(recordings):
+    """{recording id: {"place", "area", "dates"}}: the 'recorded at' places,
+    'recorded in' areas and their dated span, for the recordings that have
+    any of them."""
+    found = {}
+    for recording in recordings:
+        places = rel_entries(recording, "place", "recorded at")
+        areas = rel_entries(recording, "area", "recorded in")
+        dates = recording_date_span(recording)
+        if places or areas or dates != (None, None):
+            found[recording["id"]] = {"place": places, "area": areas, "dates": dates}
+    return found

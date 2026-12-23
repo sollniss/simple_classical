@@ -2,7 +2,7 @@
 location, ...): credits adjusted by the role rules and written as
 canonical, credited and sort names."""
 
-from .mbdata import ROLES, credit_entries
+from .mbdata import ROLES, credit_entries, location_entries
 from .taglists import write_tags
 
 
@@ -68,8 +68,7 @@ def apply_people(setting, metadata, key, entries, written=None):
 
 
 def apply_location(setting, metadata, recording_id, locations, written=None):
-    found = locations.get(recording_id) or {}
-    entries = found.get("place") or []
-    if not entries and setting["location_area_fallback"]:
-        entries = found.get("area") or []
+    entries = location_entries(
+        locations.get(recording_id), setting["location_area_fallback"]
+    )
     apply_people(setting, metadata, "location", entries, written)

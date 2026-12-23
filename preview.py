@@ -24,7 +24,7 @@ from .mbdata import (
     parent_rel,
     performance_span,
     pick_performance,
-    recording_date_span,
+    recording_locations,
     rel_entries,
     track_roles,
 )
@@ -46,14 +46,16 @@ MBID_RE = re.compile(
 
 
 def preview_sections(
-    setting, release, track, get_work, use_genres=True, unavailable=()
+    setting, release, track, get_work, use_genres=True, unavailable=(), locations=None
 ):
     """Values every section would produce for one track, computed with the
     given (possibly unsaved) option values.
 
     get_work(work_id) -> (known, doc): known is False while the work is not
-    fetched yet.  Returns (sections, pending) where pending lists work ids
-    still needed to finish the hierarchy.
+    fetched yet.  locations is the recording_locations data of the release;
+    None reads it off the track's own relationships.  Returns (sections,
+    pending) where pending lists work ids still needed to finish the
+    hierarchy.
 
     sections: people keys map to {"canonical", "credited", "sort"} (None
     for no data), "work" maps to the _work_values dict (or "pending"/None)
@@ -110,12 +112,15 @@ def preview_sections(
     people("conductor", rel_entries(recording, "artist", "conductor"))
     people("orchestra", rel_entries(recording, "artist", "performing orchestra"))
     people("ensemble", ensemble_entries(recording))
-    people("location", location_entries(recording, setting["location_area_fallback"]))
+    if locations is None:
+        locations = recording_locations([recording]) if recording.get("id") else {}
+    found = locations.get(recording.get("id"))
+    people("location", location_entries(found, setting["location_area_fallback"]))
 
     pending = []
     sections["work"] = None
     begin, end = best_span(
-        performance_span(performance), recording_date_span(recording)
+        performance_span(performance), (found or {}).get("dates") or (None, None)
     )
     sections["recordingdate"] = date_value(setting, begin, end)
     if performance and work:

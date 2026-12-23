@@ -9,8 +9,7 @@ from .mbdata import (
     collect_movement_groups,
     collect_release_roles,
     next_parent_id,
-    recording_date_span,
-    rel_entries,
+    recording_locations,
 )
 
 # Keyed weakly by Album so entries disappear with the album and nothing is
@@ -92,8 +91,8 @@ def _work_response(api, album, work_id, task_id, document, reply, error):
         complete_album_task(api, album, task_id)
 
 
-_PLACE_INC = "place-rels+area-rels"
-_BROWSE_LIMIT = 100
+PLACE_INC = "place-rels+area-rels"
+BROWSE_LIMIT = 100
 
 
 def fetch_locations(api, album, release_id, callback):
@@ -130,8 +129,8 @@ def _request_locations(api, album, release_id, offset, collected):
             handler,
             unencoded_queryargs={
                 "release": release_id,
-                "inc": _PLACE_INC,
-                "limit": str(_BROWSE_LIMIT),
+                "inc": PLACE_INC,
+                "limit": str(BROWSE_LIMIT),
                 "offset": str(offset),
             },
             priority=True,
@@ -152,16 +151,7 @@ def _locations_response(
         else:
             recordings = (document or {}).get("recordings") or []
             total = (document or {}).get("recording-count") or 0
-        for recording in recordings:
-            places = rel_entries(recording, "place", "recorded at")
-            areas = rel_entries(recording, "area", "recorded in")
-            dates = recording_date_span(recording)
-            if places or areas or dates != (None, None):
-                collected[recording["id"]] = {
-                    "place": places,
-                    "area": areas,
-                    "dates": dates,
-                }
+        collected.update(recording_locations(recordings))
         next_offset = offset + len(recordings)
         if not error and recordings and next_offset < total:
             _request_locations(api, album, release_id, next_offset, collected)
