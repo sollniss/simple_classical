@@ -25,6 +25,22 @@ def album_cache(album):
     return cache
 
 
+def fetched_album_data(album):
+    """(works, locations) already fetched for album: {work id: document} for
+    the work lookups that succeeded, and the recording_locations data or None
+    when it was not fetched.  Creates no cache entry."""
+    cache = _ALBUM_CACHES.get(album)
+    if cache is None:
+        return {}, None
+    works = {
+        work_id: entry["data"]
+        for work_id, entry in cache["works"].items()
+        if entry.get("data") is not None
+    }
+    locations = cache["locations"]
+    return works, (locations.get("data") if locations else None)
+
+
 def release_roles(album, release):
     """collect_release_roles, computed once per album."""
     cache = album_cache(album)
