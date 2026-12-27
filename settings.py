@@ -60,6 +60,10 @@ _EXTRA_DEFAULTS = [
     # recording location: 'recorded in' areas are often just a city or
     # country, so the fallback is opt-in
     ("location_area_fallback", False),
+    # translation as Picard translates its own tags; each does nothing unless
+    # Picard's option for it is on (translation.REQUIRED_PICARD_OPTIONS)
+    ("translate_artists", True),
+    ("translate_works", True),
     # classical detection; the gate is off by default (tag every release)
     ("classical_enabled", False),
     ("classical_scope", "track"),
@@ -192,6 +196,7 @@ SECTION_LABELS = {
     "orchestra": t_("section.orchestra.label", "Orchestra"),
     "ensemble": t_("section.ensemble.label", "Choir && ensemble"),
     "location": t_("section.location.label", "Recording location"),
+    "translate": t_("section.translate.label", "Translation"),
     "classical": t_("section.classical.label", "Classical detection"),
     "recdate": t_("section.recdate.label", "Recording date"),
     "work": t_("section.work.label", "Work && movement"),
@@ -429,6 +434,16 @@ _ROLE_TITLES = {
 # widget; only the rows the dialog labels with something other than a caption
 # (the section check box, the two tables, a check box legend) name a new one.
 _OPTION_ROWS = [
+    (
+        "translate_artists",
+        "translate",
+        t_("option.translate_artists", "Artist names"),
+    ),
+    (
+        "translate_works",
+        "translate",
+        t_("option.translate_works", "Work, movement and recording titles"),
+    ),
     (
         "location_area_fallback",
         "location",

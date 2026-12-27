@@ -30,12 +30,14 @@ from .mbdata import (
 )
 from .people import adjust_credit, people_values
 from .processors import work_values
+from .translation import translate_title
 
 # Same relationship data Picard requests for an album, plus the place/area
 # rels the plugin otherwise browses separately and the genres/tags for the
-# classical detection preview.
+# classical detection preview.  Aliases, as Picard requests them, for
+# translating the artist credit.
 PREVIEW_INC = (
-    "artist-credits+recordings+artist-rels+work-rels"
+    "aliases+artist-credits+recordings+artist-rels+work-rels"
     "+recording-level-rels+work-level-rels+place-rels+area-rels"
     "+release-groups+genres+tags"
 )
@@ -46,14 +48,22 @@ MBID_RE = re.compile(
 
 
 def preview_sections(
-    setting, release, track, get_work, use_genres=True, unavailable=(), locations=None
+    setting,
+    release,
+    track,
+    get_work,
+    use_genres=True,
+    unavailable=(),
+    locations=None,
+    translation=None,
 ):
     """Values every section would produce for one track, computed with the
     given (possibly unsaved) option values.
 
     get_work(work_id) -> (known, doc): known is False while the work is not
     fetched yet.  locations is the recording_locations data of the release;
-    None reads it off the track's own relationships.  Returns (sections,
+    None reads it off the track's own relationships.  translation is the
+    artist name translation (see translation_from).  Returns (sections,
     pending) where pending lists work ids still needed to finish the
     hierarchy.
 
@@ -89,7 +99,9 @@ def preview_sections(
             "judged": judged,
         },
         "title": {
-            "canonical": recording.get("title") or "",
+            "canonical": translate_title(recording, translation)
+            or recording.get("title")
+            or "",
             "credited": track.get("title") or recording.get("title") or "",
         },
     }
@@ -98,7 +110,9 @@ def preview_sections(
         if not entries:
             sections[key] = None
             return
-        canonical, credited, sort_names = people_values(setting, key, entries)
+        canonical, credited, sort_names = people_values(
+            setting, key, entries, translation
+        )
         sections[key] = {
             "canonical": canonical,
             "credited": credited,
@@ -136,12 +150,31 @@ def preview_sections(
                 break
             chain.append(doc)
             work_id = next_parent_id(doc, chain)
+        # a movement's own aliases, as process_track looks them up
+        performed = None
+        if (
+            not missing
+            and parent
+            and setting["work_enabled"]
+            and translation is not None
+            and translation.titles
+        ):
+            known, performed = get_work(work["id"])
+            if not known:
+                missing = work["id"]
         if missing:
             pending.append(missing)
             sections["work"] = "pending"
         else:
             numbering = collect_movement_groups(release).get(track.get("id"))
             sections["work"] = work_values(
-                setting, work, performance, parent, numbering, chain
+                setting,
+                work,
+                performance,
+                parent,
+                numbering,
+                chain,
+                translation=translation,
+                performed=performed,
             )
     return sections, pending

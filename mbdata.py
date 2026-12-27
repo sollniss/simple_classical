@@ -202,18 +202,22 @@ def credit_entries(credits, indexes):
                 "credit": credit.get("name") or artist["name"],
                 "sort": artist.get("sort-name") or artist["name"],
                 "join": join,
+                # what translate_names goes by: aliases and sort name
+                "artist": artist,
             }
         )
     return entries
 
 
-def _rel_entry(rel, node):
+def _rel_entry(rel, node, is_artist=True):
     return {
         "id": node["id"],
         "name": node["name"],
         "credit": rel.get("target-credit") or node["name"],
         "sort": node.get("sort-name") or node["name"],
         "join": "; ",
+        # places and areas are not translated
+        "artist": node if is_artist else None,
     }
 
 
@@ -227,7 +231,7 @@ def rel_entries(entity, target, reltype):
         if not node or node["id"] in seen:
             continue
         seen.add(node["id"])
-        entries.append(_rel_entry(rel, node))
+        entries.append(_rel_entry(rel, node, target == "artist"))
     return entries
 
 
@@ -380,14 +384,26 @@ def next_parent_id(document, chain):
     return parent_id
 
 
-def levels_from_docs(docs):
+def levels_from_docs(docs, translate=None):
     """Bottom-up relative titles: each level stripped of its parent's title,
-    the topmost level keeping its full title."""
+    the topmost level keeping its full title.
+
+    translate(doc) -> translated title or None.  Each level is translated on
+    its own; a translated title is stripped of its parent's translated title
+    or, failing that, of the original one ('Snow Storm: 1. Troika' and
+    'Метель: 1. Тройка' both lose their parent 'Snow Storm'/'Метель')."""
+    originals = [doc.get("title") or "" for doc in docs]
+    shown = [
+        (translate(doc) if translate else None) or original
+        for doc, original in zip(docs, originals)
+    ]
     levels = []
-    for position, doc in enumerate(docs):
-        title = doc.get("title") or ""
+    for position, title in enumerate(shown):
         if position + 1 < len(docs):
-            title = strip_parent_title(title, docs[position + 1].get("title") or "")
+            stripped = strip_parent_title(title, shown[position + 1])
+            if stripped == title:
+                stripped = strip_parent_title(title, originals[position + 1])
+            title = stripped
         levels.append(title)
     return levels
 

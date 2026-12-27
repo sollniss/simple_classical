@@ -12,6 +12,7 @@ from .classical import (
 from .fetching import (
     album_cache,
     fetch_locations,
+    fetch_work,
     movement_groups,
     release_roles,
     resolve_chain,
@@ -30,16 +31,17 @@ from .mbdata import (
     pick_performance,
     rel_entries,
     span_score,
-    strip_parent_title,
     track_roles,
     year_span,
 )
 from .people import adjust_credit, apply_location, apply_people
 from .taglists import depth_overrides, render_template, write_tags
+from .translation import translate_title, translation_from
 
 
 def process_album(api, album, metadata, release_node):
     setting = api.plugin_config
+    translation = translation_from(setting, api.global_config.setting)
     if not api.global_config.setting["track_ars"]:
         api.logger.warning(
             "'Use track and release relationships' is disabled in "
@@ -63,13 +65,16 @@ def process_album(api, album, metadata, release_node):
         if verdict is not None:
             write_verdict_vars(metadata, coord["signals"], verdict)
         if write:
-            apply_people(setting, metadata, "albumartist", entries)
+            apply_people(
+                setting, metadata, "albumartist", entries, translation=translation
+            )
 
     when_decided(setting, coord, finisher, logger=api.logger)
 
 
 def process_track(api, track, metadata, track_node, release_node=None):
     setting = api.plugin_config
+    translation = translation_from(setting, api.global_config.setting)
     album = track.album
     recording = track_node.get("recording") or track_node
     coord = album_cache(album).get("coord") if release_node is not None else None
@@ -79,8 +84,9 @@ def process_track(api, track, metadata, track_node, release_node=None):
     parent = parent_rel(work) if work else None
 
     # -- everything synchronous, gathered up front ----------------------
-    title_canonical = recording.get("title") or ""
-    title_credited = track_node.get("title") or title_canonical
+    title_original = recording.get("title") or ""
+    title_canonical = translate_title(recording, translation) or title_original
+    title_credited = track_node.get("title") or title_original
 
     artist_entries = albumartist_entries = artists_entries = None
     numbering = None
@@ -118,8 +124,17 @@ def process_track(api, track, metadata, track_node, release_node=None):
     need_chain = work is not None and (
         setting["work_enabled"] or setting["key_enabled"] or setting["workyear_enabled"]
     )
+    # the chain starts at the parent of a performed movement, so the
+    # movement's own aliases need a lookup of their own
+    need_performed = (
+        need_chain
+        and parent is not None
+        and setting["work_enabled"]
+        and translation is not None
+        and translation.titles
+    )
 
-    results = {"locations": None, "chain": None}
+    results = {"locations": None, "chain": None, "performed": None}
 
     def finisher(write, verdict):
         if verdict is not None:
@@ -137,6 +152,8 @@ def process_track(api, track, metadata, track_node, release_node=None):
                 numbering,
                 results["chain"],
                 api.logger,
+                translation,
+                results["performed"],
             )
             # the hierarchy script variables are exported regardless of the
             # verdict, so gating scripts can still see the work data
@@ -159,15 +176,30 @@ def process_track(api, track, metadata, track_node, release_node=None):
                 write_tags(
                     metadata, setting["title_credited"], title_credited, policy, written
                 )
-        apply_people(setting, metadata, "artist", artist_entries or [], written)
         apply_people(
-            setting, metadata, "albumartist", albumartist_entries or [], written
+            setting, metadata, "artist", artist_entries or [], written, translation
         )
-        apply_people(setting, metadata, "artists", artists_entries or [], written)
-        apply_people(setting, metadata, "conductor", conductor_entries, written)
-        apply_people(setting, metadata, "orchestra", orchestra_entries, written)
-        apply_people(setting, metadata, "ensemble", ensembles, written)
-        apply_people(setting, metadata, "composer", composer_entries, written)
+        apply_people(
+            setting,
+            metadata,
+            "albumartist",
+            albumartist_entries or [],
+            written,
+            translation,
+        )
+        apply_people(
+            setting, metadata, "artists", artists_entries or [], written, translation
+        )
+        apply_people(
+            setting, metadata, "conductor", conductor_entries, written, translation
+        )
+        apply_people(
+            setting, metadata, "orchestra", orchestra_entries, written, translation
+        )
+        apply_people(setting, metadata, "ensemble", ensembles, written, translation)
+        apply_people(
+            setting, metadata, "composer", composer_entries, written, translation
+        )
         if results["locations"] is not None:
             apply_location(
                 setting, metadata, recording["id"], results["locations"], written
@@ -224,26 +256,49 @@ def process_track(api, track, metadata, track_node, release_node=None):
 
         resolve_chain(api, album, start_id, on_chain)
 
+    if work is not None and need_performed:
+        pending["count"] += 1
+
+        def on_performed(document):
+            results["performed"] = document
+            step_done()
+
+        fetch_work(api, album, work["id"], on_performed)
+
     step_done()
 
 
-def work_values(setting, work, performance, parent, numbering, chain, logger=None):
+def work_values(
+    setting,
+    work,
+    performance,
+    parent,
+    numbering,
+    chain,
+    logger=None,
+    translation=None,
+    performed=None,
+):
     """Everything derived from the fetched work hierarchy: levels, partial
     flag, key, work_year (with suffix), and the rendered movement (with
-    suffix)/grouping/work template values."""
+    suffix)/grouping/work template values.
+
+    performed is the looked-up document of a performed work that has a
+    parent (the chain starts above it), for its aliases; None uses the
+    release's own copy.  translation translates the level titles."""
+
+    def translate(doc):
+        return translate_title(doc, translation)
+
+    performed = performed or work
     if parent:
-        if chain:
-            levels = [
-                strip_parent_title(work.get("title") or "", chain[0].get("title") or "")
-            ] + levels_from_docs(chain)
-        else:  # lookup failed: fall back to the parent title we already have
-            parent_title = parent["work"].get("title") or ""
-            levels = [
-                strip_parent_title(work.get("title") or "", parent_title),
-                parent_title,
-            ]
+        # without the chain (lookup failed) the parent the release names
+        upper = chain or [parent["work"]]
+        levels = levels_from_docs([performed] + upper, translate)
+    elif chain:
+        levels = levels_from_docs(chain, translate)
     else:
-        levels = levels_from_docs(chain) if chain else [work.get("title") or ""]
+        levels = levels_from_docs([work], translate)
     depth = len(levels)
     partial_performance = "partial" in (performance.get("attributes") or [])
 

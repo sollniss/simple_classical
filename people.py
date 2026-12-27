@@ -4,6 +4,7 @@ canonical, credited and sort names."""
 
 from .mbdata import ROLES, credit_entries, location_entries
 from .taglists import write_tags
+from .translation import translate_names
 
 
 def adjust_credit(setting, section, credits, roles):
@@ -42,8 +43,11 @@ def _join_entries(entries, field):
     return "".join(parts)
 
 
-def people_values(setting, key, entries):
-    """The (canonical, credited, sort) values a people section produces."""
+def people_values(setting, key, entries, translation=None):
+    """The (canonical, credited, sort) values a people section produces;
+    translation (see translation_from) applies to the canonical and sort
+    names."""
+    entries = translate_names(entries, translation)
     if setting[f"{key}_split"]:
         return (
             [e["name"] for e in entries],
@@ -57,10 +61,10 @@ def people_values(setting, key, entries):
     )
 
 
-def apply_people(setting, metadata, key, entries, written=None):
+def apply_people(setting, metadata, key, entries, written=None, translation=None):
     if not setting[f"{key}_enabled"] or not entries:
         return
-    canonical, credited, sort_names = people_values(setting, key, entries)
+    canonical, credited, sort_names = people_values(setting, key, entries, translation)
     policy = setting[f"{key}_write_policy"]
     write_tags(metadata, setting[f"{key}_canonical"], canonical, policy, written)
     write_tags(metadata, setting[f"{key}_credited"], credited, policy, written)

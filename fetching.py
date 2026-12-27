@@ -57,10 +57,11 @@ def movement_groups(album, release):
     return cache["groups"]
 
 
-WORK_INC = "artist-rels+work-rels"
+# aliases for translating the work titles (see translation.translate_title)
+WORK_INC = "aliases+artist-rels+work-rels"
 
 
-def _fetch_work(api, album, work_id, callback):
+def fetch_work(api, album, work_id, callback):
     """Fetch a work (once per album), then call callback(work_json_or_None).
 
     A blocking album task holds the album open until the response arrives, so
@@ -197,4 +198,4 @@ def resolve_chain(api, album, work_id, callback, _chain=None):
         else:
             callback(chain)
 
-    _fetch_work(api, album, work_id, _done)
+    fetch_work(api, album, work_id, _done)

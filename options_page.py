@@ -25,6 +25,12 @@ from .settings import (
     TAG_PRESETS,
     WRITE_POLICIES,
 )
+from .translation import (
+    PICARD_OPTIONS,
+    REQUIRED_PICARD_OPTIONS,
+    picard_value,
+    translation_from,
+)
 from .variables import register_script_variables
 
 # Row labels of the preview.
@@ -51,6 +57,17 @@ _TEMPLATE_HELP = t_(
     "hierarchy is also available to Picard scripts as %_sc_l1%…, "
     "%_sc_top%, %_sc_depth% and %_sc_partial%.",
 )
+
+# Picard's own options the translation options need, by the name Picard
+# shows for them.
+_PICARD_OPTION_NAMES = {
+    "translate_artist_names": t_(
+        "picard.translate_artist_names", "Translate artist names"
+    ),
+    "translate_track_titles": t_(
+        "picard.translate_track_titles", "Translate track titles"
+    ),
+}
 
 # The label in front of each role combo of a people section.
 _ROLE_LABELS = {
@@ -137,6 +154,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
         self._add_preset_box()
         self._add_preview_box()
         self._add_classical_box()
+        self._add_translate_box()
         for key, note, has_sort, has_split, has_roles in PEOPLE_UI:
             self._add_people_box(key, note, has_sort, has_split, has_roles)
         # everything read straight off the release/recording first (people,
@@ -379,6 +397,181 @@ class SimpleClassicalOptionsPage(OptionsPage):
             "classical_negative_value",
         )
         self._preview_row(form, "classical")
+
+    def _add_translate_box(self):
+        box = QtWidgets.QGroupBox(self.api.tr(SECTION_LABELS["translate"]))
+        self._layout.addWidget(box)
+        form = QtWidgets.QFormLayout(box)
+        self._note_row(
+            form,
+            self.api.tr(
+                "section.translate.note",
+                "Translates names and titles the way Picard translates its own "
+                "tags, following the translation locales and script exceptions "
+                "in Picard's Metadata options. Each option below only works "
+                "while the Picard option it names is on as well. Credited "
+                "names and recording locations always stay as they are.",
+            ),
+        )
+        for option, text in (
+            (
+                "translate_artists",
+                t_(
+                    "translate.artists",
+                    "Translate artist names (canonical and sort names; needs "
+                    "Picard's “Translate artist names”)",
+                ),
+            ),
+            (
+                "translate_works",
+                t_(
+                    "translate.works",
+                    "Translate work, movement and recording titles (needs "
+                    "Picard's “Translate track titles”)",
+                ),
+            ),
+        ):
+            check = QtWidgets.QCheckBox(self.api.tr(text))
+            # clicked: only the user's own clicks, not load() or a preset
+            check.clicked.connect(
+                lambda checked, option=option: self._offer_picard_option(
+                    option, checked
+                )
+            )
+            self._checks[option] = check
+            form.addRow(check)
+        self._translate_status = QtWidgets.QLabel()
+        self._translate_status.setWordWrap(True)
+        form.addRow(self._translate_status)
+        self._note_row(
+            form,
+            self.api.tr(
+                "translate.limitations",
+                "Known limitations:\n"
+                "• Only artists in the release credit have aliases to "
+                "translate to. Composers, conductors, orchestras and "
+                "ensembles can only be translated from their sort names, "
+                "which needs Picard's “Use artist sort name for translation” "
+                "and only helps where the sort name is in Latin script.\n"
+                "• Picard does not translate work titles itself; here they "
+                "are translated from the works' aliases. Many works, "
+                "movements in particular, have no alias in your language, "
+                "and works have no sort names to fall back to. Each level of "
+                "the hierarchy is translated on its own, so the work tag can "
+                "mix languages (e.g. “Snow Storm:: 1. Тройка”).\n"
+                "• Translating movement titles takes one extra MusicBrainz "
+                "request per performed movement, about a second each while "
+                "the album loads.\n"
+                "• Albums already loaded keep their names until they are "
+                "refreshed.",
+            ),
+        )
+
+    # -- Picard's own translation options --------------------------------
+    #
+    # Picard's Metadata page writes all of its options when the dialog is
+    # accepted, so changing the config behind its back would be undone: a
+    # required option is switched on through the page's own check box
+    # instead, which OK saves and Cancel discards like any other change.
+    # The page and its widgets are not plugin API; without them the user is
+    # told where to find the option.
+
+    def _picard_metadata_page(self, load):
+        """Picard's Metadata options page of this dialog, or None.  load
+        creates and loads it first; otherwise only a page already loaded (and
+        so possibly changed) is returned."""
+        dialog = getattr(self, "dialog", None)
+        if dialog is None:
+            return None
+        try:
+            if load:
+                loader = getattr(dialog, "_load_page", None)
+                page = loader("metadata") if loader else dialog.get_page("metadata")
+            else:
+                page = getattr(dialog, "_page_instances", {}).get("metadata")
+        except Exception as error:  # noqa: BLE001 - not plugin API, see above
+            self.api.logger.debug("Picard's Metadata page not found: %r", error)
+            return None
+        if page is None or not getattr(page, "loaded", False):
+            return None
+        return page if getattr(page, "ui", None) is not None else None
+
+    def _picard_settings(self):
+        """Picard's translation options as the dialog currently has them:
+        unsaved changes on its Metadata page included."""
+        setting = getattr(self.api.global_config, "setting", None)
+        values = {name: picard_value(setting, name) for name in PICARD_OPTIONS}
+        page = self._picard_metadata_page(load=False)
+        if page is not None:
+            for name in PICARD_OPTIONS:
+                widget = getattr(page.ui, name, None)
+                if isinstance(widget, QtWidgets.QAbstractButton):
+                    values[name] = widget.isChecked()
+            for name, attribute in (
+                ("translation_locales", "current_locales"),
+                ("script_exceptions", "current_scripts"),
+            ):
+                if isinstance(getattr(page, attribute, None), list):
+                    values[name] = getattr(page, attribute)
+        return values
+
+    def _set_picard_option(self, name):
+        page = self._picard_metadata_page(load=True)
+        widget = getattr(page.ui, name, None) if page is not None else None
+        if not isinstance(widget, QtWidgets.QAbstractButton):
+            return False
+        widget.setChecked(True)
+        return True
+
+    def _offer_picard_option(self, option, checked):
+        required = REQUIRED_PICARD_OPTIONS[option]
+        if not checked or self._picard_settings().get(required):
+            return
+        name = self.api.tr(_PICARD_OPTION_NAMES[required])
+        title = self.api.tr("translate.dialog_title", "Simple Classical")
+        answer = QtWidgets.QMessageBox.question(
+            self,
+            title,
+            self.api.tr(
+                "translate.offer",
+                "This only works while Picard's “{option}” is on, and it is "
+                "off. Turn it on as well? It is saved with the other options "
+                "when you click OK.",
+                option=name,
+            ),
+            QtWidgets.QMessageBox.StandardButton.Yes
+            | QtWidgets.QMessageBox.StandardButton.No,
+            QtWidgets.QMessageBox.StandardButton.Yes,
+        )
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            return
+        if not self._set_picard_option(required):
+            QtWidgets.QMessageBox.information(
+                self,
+                title,
+                self.api.tr(
+                    "translate.manual",
+                    "Picard's “{option}” could not be turned on from here. "
+                    "You find it under Options → Metadata.",
+                    option=name,
+                ),
+            )
+        self._update_translate_status()
+        self._schedule_preview_refresh()
+
+    def _update_translate_status(self):
+        values = self._picard_settings()
+        on = self.api.tr("translate.on", "on")
+        off = self.api.tr("translate.off", "off")
+        self._translate_status.setText(
+            self.api.tr(
+                "translate.status",
+                "In Picard, “Translate artist names” is currently {artists} "
+                "and “Translate track titles” {titles}.",
+                artists=on if values["translate_artist_names"] else off,
+                titles=on if values["translate_track_titles"] else off,
+            )
+        )
 
     def _add_rule_row(self, values=None):
         row = self.rules_table.rowCount()
@@ -658,6 +851,9 @@ class SimpleClassicalOptionsPage(OptionsPage):
 
     def showEvent(self, event):
         super().showEvent(event)
+        # Picard's Metadata page may have been changed in the meantime
+        self._update_translate_status()
+        self._schedule_preview_refresh()
         self._refresh_album_list()
         target = selected_album(self.api)
         if target is None or target == self._preview_auto:
@@ -905,17 +1101,19 @@ class SimpleClassicalOptionsPage(OptionsPage):
         # real run only has them when Picard is set to fetch them, so it is
         # shown the way a run would see it
         unavailable = unavailable_signals(self.api.global_config.setting)
+        settings = self._ui_settings()
         track = {}
         try:
             track = release["media"][medium_index]["tracks"][track_index]
             sections, pending = preview_sections(
-                self._ui_settings(),
+                settings,
                 release,
                 track,
                 self._preview_get_work,
                 use_genres,
                 unavailable,
                 self._preview_locations,
+                translation_from(settings, self._picard_settings()),
             )
         except Exception as error:
             # data read from Picard in a shape this plugin does not know (see
@@ -1109,6 +1307,7 @@ class SimpleClassicalOptionsPage(OptionsPage):
             combo.setCurrentIndex(max(combo.findData(setting[option]), 0))
         self._load_overrides(setting["depth_overrides"])
         self._load_rules(setting["classical_rules"])
+        self._update_translate_status()
 
     def save(self):
         setting = self.api.plugin_config

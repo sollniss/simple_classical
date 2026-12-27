@@ -11,6 +11,7 @@ list simply writes nothing.
 - [Default output](#default-output)
 - [The options page](#the-options-page)
 - [Work hierarchy templates](#work-hierarchy-templates)
+- [Translating names and titles](#translating-names-and-titles)
 - [Classical-or-not detection](#classical-or-not-detection)
   - [Persisting the verdict](#persisting-the-verdict)
 - [Data quirks handled](#data-quirks-handled)
@@ -132,6 +133,9 @@ and a "Split into multiple values" checkbox.
   ("Herbert von Karajan"), credited is the name as printed on the release
   ("Karajan"). Sort tags always use the canonical sort name. For Title,
   canonical is the recording title and credited the track title.
+- Canonical and sort names (and the canonical title) can follow Picard's
+  translation options, see
+  [Translating names and titles](#translating-names-and-titles).
 - _Split off_ keeps collaborations as one value using the credit's own
   join phrases ("A & B", "A feat. B"); where removing the composer breaks
   adjacency, artists are joined with `; `.
@@ -238,6 +242,51 @@ The list follows the options: rename a tag and save, and it is announced
 under the new name straight away, no restart needed. Levels beyond `%_sc_l6%` exist
 but are left out of the completion list rather than filling it with 32
 near-identical entries.
+
+## Translating names and titles
+
+The Translation box has two options, both on by default. Each one only
+works while the Picard option it names (under **Options → Metadata**) is
+on as well. Both follow Picard's translation locales and script
+exceptions. Credited names and recording locations are never translated.
+
+- **Translate artist names** needs Picard's "Translate artist names".
+  Canonical and sort names are translated exactly as Picard translates its
+  own artist tags. Picard's release data only has aliases for the artists
+  in the release credit, so Artist, Album artist and Artists can use an
+  alias in your locale ("Георгий Свиридов" becomes "Georgy Sviridov").
+  Composers, conductors, orchestras and ensembles only have their sort
+  names, as they do for Picard: with "Use artist sort name for
+  translation" on, "Aγνή Mπάλτσα" (sort name "Baltsa, Agnes") becomes
+  "Agnes Baltsa".
+- **Translate work, movement and recording titles** needs Picard's
+  "Translate track titles". The Title section's canonical value (the
+  recording title) is translated as Picard translates it. Picard does not
+  translate work titles at all; here every level of the work hierarchy is
+  translated from the work's own alias in your locale, on its own. A
+  movement whose alias names its parent ("Snow Storm: 1. Troika") is still
+  stripped down to "1. Troika".
+
+Checking one of the options while its Picard option is off asks whether to
+turn that on too. It is switched on on Picard's Metadata page, so it is
+saved with OK and dropped with Cancel like any other change there. The box
+also shows the current state of both Picard options.
+
+Known limitations (also listed in the box):
+
+- Composers, conductors, orchestras and ensembles have no aliases in the
+  data; the sort-name fallback only helps where the sort name is in Latin
+  script.
+- Many works, movements in particular, have no alias in your language, and
+  works have no sort names to fall back to. As each level is translated on
+  its own, the work tag can mix languages: in the release
+  [`af82bf6c-6470-408b-97a0-544369d71c91`](https://musicbrainz.org/release/af82bf6c-6470-408b-97a0-544369d71c91)
+  the suite "Метель" has the English alias "Snow Storm" but its movements
+  have none, so the work tag becomes `Snow Storm:: 1. Тройка`.
+- The performed movement is not part of the hierarchy lookups (they start
+  at its parent), so translating it takes one extra MusicBrainz request
+  per performed movement, about a second each while the album loads.
+- Albums already loaded keep their names until they are refreshed.
 
 ## Classical-or-not detection
 

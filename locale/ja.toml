@@ -108,6 +108,8 @@
 
 "section.classical.label" = "クラシック判定"
 "section.classical.note" = "リリースごとに、プラグインがタグ付けを行うかどうかを判定。いずれかのルール行に一致すればクラシックとみなされる。行は「必須」に設定したすべてのシグナルが成立し、「除外」に設定したシグナルがひとつも成立しない場合に一致する。このセクションが無効の場合は判定自体が行われず、すべてのリリースがタグ付けされ、判定結果のエクスポートも書き込みも行われない。有効な場合、判定結果は %_sc_classical%（各シグナルは %_sc_sig_...%）として Picard スクリプトにエクスポートされる。ジャンルシグナルには Picard の設定で「MusicBrainz のジャンルを使用」を有効にする必要がある。"
+"section.translate.label" = "翻訳"
+"section.translate.note" = "Picard が自身のタグを翻訳するのと同じ方法で名前とタイトルを翻訳する。Picard のメタデータ設定の翻訳ロケールと文字体系の例外に従う。以下の各オプションは、そこに挙げた Picard のオプションも有効な場合にのみ機能する。クレジット表記と録音場所は常にそのまま。"
 "classical.genres" = "ジャンルのキーワード:"
 "classical.scope" = "判定の単位:"
 "scope.track" = "トラックごと"
@@ -222,3 +224,16 @@ Roon・MPD 向けの書き込み先プリセットも用意されています。
 「オプション > メタデータ」で「トラックとリリースのリレーションシップを使用」を
 有効にする必要があります。
 """
+"option.translate_artists" = "アーティスト名"
+"option.translate_works" = "作品・楽章・録音のタイトル"
+"picard.translate_artist_names" = "アーティスト名を翻訳"
+"picard.translate_track_titles" = "Translate track titles"
+"translate.artists" = "アーティスト名を翻訳する（正式名とソート名。Picard の「アーティスト名を翻訳」が必要）"
+"translate.dialog_title" = "Simple Classical"
+"translate.limitations" = "既知の制限:\n• 翻訳先となる別名を持つのはリリースのクレジットに含まれるアーティストのみ。作曲者・指揮者・オーケストラ・アンサンブルはソート名からのみ翻訳でき、それには Picard の「Use artist sort name for translation」が必要で、ソート名がラテン文字の場合にしか役立たない。\n• Picard 自体は作品タイトルを翻訳しない。ここでは作品の別名から翻訳する。多くの作品、特に楽章には利用者の言語の別名がなく、作品には代わりとなるソート名もない。階層の各レベルは個別に翻訳されるため、作品タグで言語が混在することがある（例:「Snow Storm:: 1. Тройка」）。\n• 楽章タイトルの翻訳には、演奏される楽章ごとに MusicBrainz への追加リクエストが 1 回必要で、アルバムの読み込み時にそれぞれ約 1 秒かかる。\n• すでに読み込まれたアルバムは、再読み込みするまで名前が変わらない。"
+"translate.manual" = "Picard の「{option}」をここから有効にできなかった。オプション → メタデータ で設定できる。"
+"translate.off" = "無効"
+"translate.offer" = "これは Picard の「{option}」が有効な場合にのみ機能するが、現在は無効になっている。こちらも有効にするか？ OK をクリックすると他のオプションと一緒に保存される。"
+"translate.on" = "有効"
+"translate.status" = "Picard の設定: 「アーティスト名を翻訳」は現在{artists}、「Translate track titles」は{titles}。"
+"translate.works" = "作品・楽章・録音のタイトルを翻訳する（Picard の「Translate track titles」が必要）"
